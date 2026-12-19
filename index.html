@@ -9,7 +9,11 @@ body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;
 .top{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:auto}
 .logo{font-size:28px;font-weight:bold;color:#e11d2e;font-style:italic}
 .bal{background:#1c1c26;padding:10px 16px;border-radius:20px;color:#00ff88;font-weight:bold}
-.stage{position:relative;max-width:500px;height:320px;margin:15px auto;background:radial-gradient(circle at bottom left,#2a0a12,#14141d 65%);border:1px solid #2c2c3a;border-radius:16px;overflow:hidden}
+#history{max-width:500px;margin:12px auto 0;display:flex;gap:6px;overflow-x:auto;padding:4px;min-height:34px}
+.chip{flex:0 0 auto;background:#1c2b4a;color:#6db3ff;padding:6px 12px;border-radius:14px;font-size:14px;font-weight:bold}
+.chip.mid{background:#2d1b4e;color:#c77dff}
+.chip.big{background:#4e1030;color:#ff5da2}
+.stage{position:relative;max-width:500px;height:320px;margin:10px auto;background:radial-gradient(circle at bottom left,#2a0a12,#14141d 65%);border:1px solid #2c2c3a;border-radius:16px;overflow:hidden}
 .grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,#ffffff10 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#ffffff10 40px)}
 #plane{position:absolute;left:20px;bottom:25px;font-size:64px;filter:drop-shadow(0 0 12px #e11d2e)}
 #mult{position:absolute;top:45%;width:100%;font-size:56px;font-weight:bold;text-shadow:0 4px 20px #000}
@@ -30,6 +34,8 @@ button:disabled{opacity:.35}
 <div class="logo">✈ Aviator</div>
 <div class="bal">$ <span id="bal">1000</span></div>
 </div>
+
+<div id="history"></div>
 
 <div class="stage">
 <div class="grid"></div>
@@ -53,6 +59,7 @@ button:disabled{opacity:.35}
 
 <script>
 let bal=1000,m=1,timer,crashPoint,bet=0;
+let history=[];
 let btnStart=document.getElementById('btnStart');
 let btnCash=document.getElementById('btnCash');
 let mult=document.getElementById('mult');
@@ -60,6 +67,19 @@ let msg=document.getElementById('msg');
 let plane=document.getElementById('plane');
 
 function setBet(v){document.getElementById('betInput').value=v;}
+
+function addHistory(x){
+history.unshift(x);
+if(history.length>15)history.pop();
+let h=document.getElementById('history');
+h.innerHTML='';
+history.forEach(function(v){
+let c=document.createElement('div');
+c.className='chip'+(v>=10?' big':v>=2?' mid':'');
+c.innerText=v.toFixed(2)+'x';
+h.appendChild(c);
+});
+}
 
 btnStart.onclick=function(){
 bet=Number(document.getElementById('betInput').value);
@@ -71,6 +91,7 @@ crashPoint=1+Math.random()*Math.random()*10;
 btnStart.disabled=true;
 btnCash.disabled=false;
 mult.className='';
+plane.innerText='✈️';
 msg.innerText='Ndege inaruka... cash out kabla haija-crash!';
 timer=setInterval(function(){
 m+=0.01*m;
@@ -81,6 +102,7 @@ let y=Math.min((m-1)*45,210);
 plane.style.transform='translate('+x+'px,-'+y+'px) rotate(-12deg)';
 if(m>=crashPoint){
 clearInterval(timer);
+addHistory(crashPoint);
 mult.innerText=crashPoint.toFixed(2)+'x';
 mult.className='lose';
 plane.innerText='💥';
@@ -95,11 +117,12 @@ setTimeout(function(){plane.innerText='✈️';plane.style.transform='';},1500);
 
 btnCash.onclick=function(){
 clearInterval(timer);
+addHistory(crashPoint);
 let win=Math.floor(bet*m);
 bal+=win;
 document.getElementById('bal').innerText=bal;
 mult.className='win';
-msg.innerText='🎉 Umecash out kwa '+m.toFixed(2)+'x! Umepata $'+win;
+msg.innerText='🎉 Umecash out kwa '+m.toFixed(2)+'x! Umepata $'+win+' (ingecrash '+crashPoint.toFixed(2)+'x)';
 btnStart.disabled=false;
 btnCash.disabled=true;
 btnCash.innerText='CASH OUT';
