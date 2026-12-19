@@ -5,11 +5,11 @@
 <title>Aviator Game</title>
 <style>
 body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
-#plane{font-size:70px;margin:30px;transition:transform .1s}
+#plane{font-size:70px;margin:30px}
 #mult{font-size:45px;color:#00ff88;font-weight:bold}
 button{padding:15px 30px;font-size:20px;border:0;border-radius:10px;margin:10px}
-#start{background:#00aa55;color:#fff}
-#cash{background:#ffaa00}
+#btnStart{background:#00aa55;color:#fff}
+#btnCash{background:#ffaa00}
 input{padding:12px;font-size:18px;width:120px;text-align:center}
 </style>
 </head>
@@ -19,12 +19,45 @@ input{padding:12px;font-size:18px;width:120px;text-align:center}
 <div id="plane">✈️</div>
 <div id="mult">1.00x</div>
 <p id="msg">Weka bet, bonyeza Start</p>
-<input id="bet" type="number" value="100">
+<input id="betInput" type="number" value="100">
 <br>
-<button id="start" onclick="start()">START</button>
-<button id="cash" onclick="cash()" disabled>CASH OUT</button>
+<button id="btnStart">START</button>
+<button id="btnCash" disabled>CASH OUT</button>
 <script>
-let bal=1000,m=1,timer,crash,bet=0;
-function start(){
-bet=+document.getElementById('bet').value;
-if(bet<=
+let bal=1000,m=1,timer,crashPoint,bet=0;
+let btnStart=document.getElementById('btnStart');
+let btnCash=document.getElementById('btnCash');
+btnStart.onclick=function(){
+bet=Number(document.getElementById('betInput').value);
+if(bet<=0||bet>bal){alert('Bet si sahihi');return;}
+bal=bal-bet;
+document.getElementById('bal').innerText=bal;
+m=1;
+crashPoint=1+Math.random()*Math.random()*10;
+btnStart.disabled=true;
+btnCash.disabled=false;
+document.getElementById('msg').innerText='Ndege inaruka...';
+timer=setInterval(function(){
+m=m+0.01*m;
+document.getElementById('mult').innerText=m.toFixed(2)+'x';
+document.getElementById('plane').style.transform='translate('+(m*10)+'px,-'+(m*8)+'px)';
+if(m>=crashPoint){
+clearInterval(timer);
+document.getElementById('msg').innerText='💥 Imecrash kwa '+crashPoint.toFixed(2)+'x. Umepoteza $'+bet;
+btnStart.disabled=false;
+btnCash.disabled=true;
+}
+},100);
+};
+btnCash.onclick=function(){
+clearInterval(timer);
+let win=Math.floor(bet*m);
+bal=bal+win;
+document.getElementById('bal').innerText=bal;
+document.getElementById('msg').innerText='🎉 Umecash out! Umepata $'+win;
+btnStart.disabled=false;
+btnCash.disabled=true;
+};
+</script>
+</body>
+</html>
