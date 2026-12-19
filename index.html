@@ -9,6 +9,10 @@ body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;
 .top{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:auto}
 .logo{font-size:28px;font-weight:bold;color:#e11d2e;font-style:italic}
 .bal{background:#1c1c26;padding:10px 16px;border-radius:20px;color:#00ff88;font-weight:bold}
+#authBox{max-width:500px;margin:15px auto;background:#1c1c26;padding:20px;border-radius:16px}
+#authBox input{width:90%;margin:8px 0;font-size:17px}
+#btnLogin{background:#e11d2e;color:#fff;width:90%}
+#btnLogout{background:#2c2c3a;color:#fff;padding:8px 16px;font-size:14px}
 #history{max-width:500px;margin:12px auto 0;display:flex;gap:6px;overflow-x:auto;padding:4px;min-height:34px}
 .chip{flex:0 0 auto;background:#1c2b4a;color:#6db3ff;padding:6px 12px;border-radius:14px;font-size:14px;font-weight:bold}
 .chip.mid{background:#2d1b4e;color:#c77dff}
@@ -34,6 +38,7 @@ button:disabled{opacity:.35}
 .row.won .st{color:#00ff88}
 .row.lost{opacity:.45}
 .row.lost .st{color:#e11d2e}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -41,6 +46,17 @@ button:disabled{opacity:.35}
 <div class="logo">✈ Aviator</div>
 <div class="bal">$ <span id="bal">1000</span></div>
 </div>
+
+<div id="authBox">
+<h2>🔐 LOGIN</h2>
+<p style="color:#aaa">Weka jina lako uanze kucheza. Balance yako itahifadhiwa.</p>
+<input id="nameInput" type="text" placeholder="Jina lako">
+<br>
+<button id="btnLogin">LOGIN / ANZA</button>
+</div>
+
+<div id="gameBox" class="hidden">
+<p>Karibu, <b id="userName"></b> <button id="btnLogout">Logout</button></p>
 <div id="history"></div>
 <div class="stage">
 <div class="grid"></div>
@@ -63,8 +79,12 @@ button:disabled{opacity:.35}
 <h3>👥 Wachezaji <span id="pcount"></span></h3>
 <div id="plist"><p style="color:#aaa">Bonyeza START, wachezaji wataingia...</p></div>
 </div>
+</div>
+
 <script>
-let bal=1000,m=1,timer,crashPoint,bet=0;
+let user=localStorage.getItem('aviator_user')||'';
+let bal=Number(localStorage.getItem('aviator_bal_'+user))||1000;
+let m=1,timer,crashPoint,bet=0;
 let history=[],players=[];
 let btnStart=document.getElementById('btnStart');
 let btnCash=document.getElementById('btnCash');
@@ -73,6 +93,28 @@ let msg=document.getElementById('msg');
 let plane=document.getElementById('plane');
 let audioCtx,engineOsc,engineGain;
 let names=['Kamau***','Achieng***','Otieno***','Wanjiru***','Mutua***','Njeri***','Kiptoo***','Amina***','Barasa***','Chebet***','Maina***','Zawadi***'];
+
+function saveBal(){
+document.getElementById('bal').innerText=bal;
+if(user)localStorage.setItem('aviator_bal_'+user,bal);
+}
+function showGame(){
+document.getElementById('authBox').classList.add('hidden');
+document.getElementById('gameBox').classList.remove('hidden');
+document.getElementById('userName').innerText=user;
+bal=Number(localStorage.getItem('aviator_bal_'+user))||1000;
+saveBal();
+}
+document.getElementById('btnLogin').onclick=function(){
+let n=document.getElementById('nameInput').value.trim();
+if(!n){alert('Weka jina kwanza');return;}
+user=n;localStorage.setItem('aviator_user',user);
+showGame();
+};
+document.getElementById('btnLogout').onclick=function(){
+localStorage.removeItem('aviator_user');location.reload();
+};
+if(user)showGame();else saveBal();
 
 function setBet(v){document.getElementById('betInput').value=v;}
 function initAudio(){
@@ -142,7 +184,7 @@ list.appendChild(row);
 btnStart.onclick=function(){
 bet=Number(document.getElementById('betInput').value);
 if(bet<=0||bet>bal){alert('Bet si sahihi');return;}
-bal-=bet;document.getElementById('bal').innerText=bal;
+bal-=bet;saveBal();
 m=1;crashPoint=1+Math.random()*Math.random()*10;
 btnStart.disabled=true;btnCash.disabled=false;
 mult.className='';plane.innerText='✈️';
@@ -176,8 +218,7 @@ clearInterval(timer);stopEngine();playWin();
 addHistory(crashPoint);
 players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
 renderPlayers(true);
-let win=Math.floor(bet*m);bal+=win;
-document.getElementById('bal').innerText=bal;
+let win=Math.floor(bet*m);bal+=win;saveBal();
 mult.className='win';
 msg.innerText='🎉 Umecash out kwa '+m.toFixed(2)+'x! Umepata $'+win+' (ingecrash '+crashPoint.toFixed(2)+'x)';
 btnStart.disabled=false;btnCash.disabled=true;btnCash.innerText='CASH OUT';
