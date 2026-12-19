@@ -9,9 +9,12 @@ body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;
 .top{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:auto}
 .logo{font-size:28px;font-weight:bold;color:#e11d2e;font-style:italic}
 .bal{background:#1c1c26;padding:10px 16px;border-radius:20px;color:#00ff88;font-weight:bold}
-#authBox{max-width:500px;margin:15px auto;background:#1c1c26;padding:20px;border-radius:16px}
-#authBox input{width:90%;margin:8px 0;font-size:17px}
+#authBox,#depositBox{max-width:500px;margin:15px auto;background:#1c1c26;padding:20px;border-radius:16px}
+#authBox input,#depositBox input{width:90%;margin:8px 0;font-size:17px}
 #btnLogin{background:#e11d2e;color:#fff;width:90%}
+#btnDeposit{background:#00a651;color:#fff;padding:10px 18px;font-size:16px}
+#btnConfirmDeposit{background:#00a651;color:#fff;width:90%}
+#btnCloseDeposit{background:#2c2c3a;color:#fff;width:90%}
 #btnLogout{background:#2c2c3a;color:#fff;padding:8px 16px;font-size:14px}
 #history{max-width:500px;margin:12px auto 0;display:flex;gap:6px;overflow-x:auto;padding:4px;min-height:34px}
 .chip{flex:0 0 auto;background:#1c2b4a;color:#6db3ff;padding:6px 12px;border-radius:14px;font-size:14px;font-weight:bold}
@@ -57,6 +60,25 @@ button:disabled{opacity:.35}
 
 <div id="gameBox" class="hidden">
 <p>Karibu, <b id="userName"></b> <button id="btnLogout">Logout</button></p>
+<button id="btnDeposit">💰 DEPOSIT</button>
+
+<div id="depositBox" class="hidden">
+<h2>💰 Deposit (Demo)</h2>
+<p style="color:#aaa">Chagua kiasi, balance itaongezeka mara moja.</p>
+<input id="phoneInput" type="tel" placeholder="Namba ya simu 07...">
+<br>
+<input id="depositInput" type="number" value="500">
+<div class="quick">
+<button onclick="setDeposit(100)">100</button>
+<button onclick="setDeposit(500)">500</button>
+<button onclick="setDeposit(1000)">1000</button>
+<button onclick="setDeposit(5000)">5000</button>
+</div>
+<button id="btnConfirmDeposit">✅ CONFIRM DEPOSIT</button>
+<button id="btnCloseDeposit">Funga</button>
+<p id="depositMsg" style="color:#00ff88"></p>
+</div>
+
 <div id="history"></div>
 <div class="stage">
 <div class="grid"></div>
@@ -115,6 +137,23 @@ document.getElementById('btnLogout').onclick=function(){
 localStorage.removeItem('aviator_user');location.reload();
 };
 if(user)showGame();else saveBal();
+
+function setDeposit(v){document.getElementById('depositInput').value=v;}
+document.getElementById('btnDeposit').onclick=function(){
+document.getElementById('depositBox').classList.toggle('hidden');
+};
+document.getElementById('btnCloseDeposit').onclick=function(){
+document.getElementById('depositBox').classList.add('hidden');
+};
+document.getElementById('btnConfirmDeposit').onclick=function(){
+let amount=Number(document.getElementById('depositInput').value);
+let phone=document.getElementById('phoneInput').value.trim();
+if(phone.length<9){alert('Weka namba sahihi ya simu');return;}
+if(amount<=0){alert('Weka kiasi sahihi');return;}
+bal+=amount;saveBal();
+document.getElementById('depositMsg').innerText='✅ Deposit ya $'+amount+' imeingia! Balance: $'+bal;
+msg.innerText='💰 Deposit imefanikiwa: +$'+amount;
+};
 
 function setBet(v){document.getElementById('betInput').value=v;}
 function initAudio(){
