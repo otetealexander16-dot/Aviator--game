@@ -34,17 +34,13 @@ button:disabled{opacity:.35}
 <div class="logo">✈ Aviator</div>
 <div class="bal">$ <span id="bal">1000</span></div>
 </div>
-
 <div id="history"></div>
-
 <div class="stage">
 <div class="grid"></div>
 <div id="plane">✈️</div>
 <div id="mult">1.00x</div>
 </div>
-
-<p id="msg">Weka bet, bonyeza START</p>
-
+<p id="msg">Weka bet, bonyeza START 🔊</p>
 <div class="panel">
 <input id="betInput" type="number" value="100">
 <div class="quick">
@@ -56,7 +52,6 @@ button:disabled{opacity:.35}
 <button id="btnStart">START</button>
 <button id="btnCash" disabled>CASH OUT</button>
 </div>
-
 <script>
 let bal=1000,m=1,timer,crashPoint,bet=0;
 let history=[];
@@ -65,8 +60,51 @@ let btnCash=document.getElementById('btnCash');
 let mult=document.getElementById('mult');
 let msg=document.getElementById('msg');
 let plane=document.getElementById('plane');
+let audioCtx,engineOsc,engineGain;
 
 function setBet(v){document.getElementById('betInput').value=v;}
+
+function initAudio(){
+if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==='suspended')audioCtx.resume();
+}
+function startEngine(){
+initAudio();
+stopEngine();
+engineOsc=audioCtx.createOscillator();
+engineGain=audioCtx.createGain();
+engineOsc.type='sawtooth';
+engineOsc.frequency.value=70;
+engineGain.gain.value=0.04;
+engineOsc.connect(engineGain);
+engineGain.connect(audioCtx.destination);
+engineOsc.start();
+}
+function stopEngine(){
+if(engineOsc){try{engineOsc.stop();}catch(e){} engineOsc=null;}
+}
+function playWin(){
+initAudio();
+[880,1174,1568].forEach(function(f,i){
+let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type='sine';o.frequency.value=f;
+g.gain.setValueAtTime(0.15,audioCtx.currentTime+i*0.12);
+g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+i*0.12+0.35);
+o.connect(g);g.connect(audioCtx.destination);
+o.start(audioCtx.currentTime+i*0.12);
+o.stop(audioCtx.currentTime+i*0.12+0.4);
+});
+}
+function playCrash(){
+initAudio();
+let buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*0.6,audioCtx.sampleRate);
+let data=buffer.getChannelData(0);
+for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
+let src=audioCtx.createBufferSource(),g=audioCtx.createGain();
+src.buffer=buffer;g.gain.value=0.35;
+src.connect(g);g.connect(audioCtx.destination);
+src.start();
+}
 
 function addHistory(x){
 history.unshift(x);
@@ -93,15 +131,20 @@ btnCash.disabled=false;
 mult.className='';
 plane.innerText='✈️';
 msg.innerText='Ndege inaruka... cash out kabla haija-crash!';
+startEngine();
 timer=setInterval(function(){
 m+=0.01*m;
 mult.innerText=m.toFixed(2)+'x';
 btnCash.innerText='CASH OUT $'+Math.floor(bet*m);
+if(engineOsc)engineOsc.frequency.value=70+m*35;
 let x=Math.min((m-1)*70,340);
 let y=Math.min((m-1)*45,210);
 plane.style.transform='translate('+x+'px,-'+y+'px) rotate(-12deg)';
 if(m>=crashPoint){
 clearInterval(timer);
+stopEngine();
+playCrash();
+if(navigator.vibrate)navigator.vibrate(300);
 addHistory(crashPoint);
 mult.innerText=crashPoint.toFixed(2)+'x';
 mult.className='lose';
@@ -117,6 +160,8 @@ setTimeout(function(){plane.innerText='✈️';plane.style.transform='';},1500);
 
 btnCash.onclick=function(){
 clearInterval(timer);
+stopEngine();
+playWin();
 addHistory(crashPoint);
 let win=Math.floor(bet*m);
 bal+=win;
