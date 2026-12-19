@@ -4,59 +4,106 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aviator Game</title>
 <style>
-body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
-#plane{font-size:70px;margin:30px}
-#mult{font-size:45px;color:#00ff88;font-weight:bold}
-button{padding:15px 30px;font-size:20px;border:0;border-radius:10px;margin:10px}
-#btnStart{background:#00aa55;color:#fff}
-#btnCash{background:#ffaa00}
-input{padding:12px;font-size:18px;width:120px;text-align:center}
+*{box-sizing:border-box}
+body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;padding:15px}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:auto}
+.logo{font-size:28px;font-weight:bold;color:#e11d2e;font-style:italic}
+.bal{background:#1c1c26;padding:10px 16px;border-radius:20px;color:#00ff88;font-weight:bold}
+.stage{position:relative;max-width:500px;height:320px;margin:15px auto;background:radial-gradient(circle at bottom left,#2a0a12,#14141d 65%);border:1px solid #2c2c3a;border-radius:16px;overflow:hidden}
+.grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,#ffffff10 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#ffffff10 40px)}
+#plane{position:absolute;left:20px;bottom:25px;font-size:64px;filter:drop-shadow(0 0 12px #e11d2e)}
+#mult{position:absolute;top:45%;width:100%;font-size:56px;font-weight:bold;text-shadow:0 4px 20px #000}
+#msg{color:#aaa;min-height:22px}
+.panel{max-width:500px;margin:auto;background:#1c1c26;padding:18px;border-radius:16px}
+input{padding:14px;font-size:20px;width:130px;text-align:center;border-radius:10px;border:1px solid #333;background:#0f0f14;color:#fff}
+.quick button{background:#2c2c3a;color:#fff;padding:8px 14px;font-size:15px}
+button{padding:16px 28px;font-size:20px;font-weight:bold;border:0;border-radius:12px;margin:8px;cursor:pointer}
+#btnStart{background:#28a745;color:#fff;width:85%}
+#btnCash{background:#ff9800;color:#000;width:85%}
+button:disabled{opacity:.35}
+.win{color:#00ff88!important}
+.lose{color:#e11d2e!important}
 </style>
 </head>
 <body>
-<h1>✈️ Aviator</h1>
-<p>Balance: $<span id="bal">1000</span></p>
+<div class="top">
+<div class="logo">✈ Aviator</div>
+<div class="bal">$ <span id="bal">1000</span></div>
+</div>
+
+<div class="stage">
+<div class="grid"></div>
 <div id="plane">✈️</div>
 <div id="mult">1.00x</div>
-<p id="msg">Weka bet, bonyeza Start</p>
+</div>
+
+<p id="msg">Weka bet, bonyeza START</p>
+
+<div class="panel">
 <input id="betInput" type="number" value="100">
-<br>
+<div class="quick">
+<button onclick="setBet(50)">50</button>
+<button onclick="setBet(100)">100</button>
+<button onclick="setBet(500)">500</button>
+<button onclick="setBet(1000)">1000</button>
+</div>
 <button id="btnStart">START</button>
 <button id="btnCash" disabled>CASH OUT</button>
+</div>
+
 <script>
 let bal=1000,m=1,timer,crashPoint,bet=0;
 let btnStart=document.getElementById('btnStart');
 let btnCash=document.getElementById('btnCash');
+let mult=document.getElementById('mult');
+let msg=document.getElementById('msg');
+let plane=document.getElementById('plane');
+
+function setBet(v){document.getElementById('betInput').value=v;}
+
 btnStart.onclick=function(){
 bet=Number(document.getElementById('betInput').value);
 if(bet<=0||bet>bal){alert('Bet si sahihi');return;}
-bal=bal-bet;
+bal-=bet;
 document.getElementById('bal').innerText=bal;
 m=1;
 crashPoint=1+Math.random()*Math.random()*10;
 btnStart.disabled=true;
 btnCash.disabled=false;
-document.getElementById('msg').innerText='Ndege inaruka...';
+mult.className='';
+msg.innerText='Ndege inaruka... cash out kabla haija-crash!';
 timer=setInterval(function(){
-m=m+0.01*m;
-document.getElementById('mult').innerText=m.toFixed(2)+'x';
-document.getElementById('plane').style.transform='translate('+(m*10)+'px,-'+(m*8)+'px)';
+m+=0.01*m;
+mult.innerText=m.toFixed(2)+'x';
+btnCash.innerText='CASH OUT $'+Math.floor(bet*m);
+let x=Math.min((m-1)*70,340);
+let y=Math.min((m-1)*45,210);
+plane.style.transform='translate('+x+'px,-'+y+'px) rotate(-12deg)';
 if(m>=crashPoint){
 clearInterval(timer);
-document.getElementById('msg').innerText='💥 Imecrash kwa '+crashPoint.toFixed(2)+'x. Umepoteza $'+bet;
+mult.innerText=crashPoint.toFixed(2)+'x';
+mult.className='lose';
+plane.innerText='💥';
+msg.innerText='Imecrash! Umepoteza $'+bet;
 btnStart.disabled=false;
 btnCash.disabled=true;
+btnCash.innerText='CASH OUT';
+setTimeout(function(){plane.innerText='✈️';plane.style.transform='';},1500);
 }
 },100);
 };
+
 btnCash.onclick=function(){
 clearInterval(timer);
 let win=Math.floor(bet*m);
-bal=bal+win;
+bal+=win;
 document.getElementById('bal').innerText=bal;
-document.getElementById('msg').innerText='🎉 Umecash out! Umepata $'+win;
+mult.className='win';
+msg.innerText='🎉 Umecash out kwa '+m.toFixed(2)+'x! Umepata $'+win;
 btnStart.disabled=false;
 btnCash.disabled=true;
+btnCash.innerText='CASH OUT';
+plane.style.transform='';
 };
 </script>
 </body>
