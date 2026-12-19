@@ -13,12 +13,12 @@ body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;
 .chip{flex:0 0 auto;background:#1c2b4a;color:#6db3ff;padding:6px 12px;border-radius:14px;font-size:14px;font-weight:bold}
 .chip.mid{background:#2d1b4e;color:#c77dff}
 .chip.big{background:#4e1030;color:#ff5da2}
-.stage{position:relative;max-width:500px;height:320px;margin:10px auto;background:radial-gradient(circle at bottom left,#2a0a12,#14141d 65%);border:1px solid #2c2c3a;border-radius:16px;overflow:hidden}
+.stage{position:relative;max-width:500px;height:300px;margin:10px auto;background:radial-gradient(circle at bottom left,#2a0a12,#14141d 65%);border:1px solid #2c2c3a;border-radius:16px;overflow:hidden}
 .grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,#ffffff10 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#ffffff10 40px)}
 #plane{position:absolute;left:20px;bottom:25px;font-size:64px;filter:drop-shadow(0 0 12px #e11d2e)}
 #mult{position:absolute;top:45%;width:100%;font-size:56px;font-weight:bold;text-shadow:0 4px 20px #000}
 #msg{color:#aaa;min-height:22px}
-.panel{max-width:500px;margin:auto;background:#1c1c26;padding:18px;border-radius:16px}
+.panel{max-width:500px;margin:12px auto;background:#1c1c26;padding:18px;border-radius:16px}
 input{padding:14px;font-size:20px;width:130px;text-align:center;border-radius:10px;border:1px solid #333;background:#0f0f14;color:#fff}
 .quick button{background:#2c2c3a;color:#fff;padding:8px 14px;font-size:15px}
 button{padding:16px 28px;font-size:20px;font-weight:bold;border:0;border-radius:12px;margin:8px;cursor:pointer}
@@ -27,6 +27,13 @@ button{padding:16px 28px;font-size:20px;font-weight:bold;border:0;border-radius:
 button:disabled{opacity:.35}
 .win{color:#00ff88!important}
 .lose{color:#e11d2e!important}
+.players{text-align:left}
+.players h3{margin:0 0 10px}
+.row{display:flex;justify-content:space-between;padding:9px 10px;border-radius:10px;background:#14141d;margin-bottom:6px;font-size:15px}
+.row .st{font-weight:bold;color:#aaa}
+.row.won .st{color:#00ff88}
+.row.lost{opacity:.45}
+.row.lost .st{color:#e11d2e}
 </style>
 </head>
 <body>
@@ -52,37 +59,36 @@ button:disabled{opacity:.35}
 <button id="btnStart">START</button>
 <button id="btnCash" disabled>CASH OUT</button>
 </div>
+<div class="panel players">
+<h3>👥 Wachezaji <span id="pcount"></span></h3>
+<div id="plist"><p style="color:#aaa">Bonyeza START, wachezaji wataingia...</p></div>
+</div>
 <script>
 let bal=1000,m=1,timer,crashPoint,bet=0;
-let history=[];
+let history=[],players=[];
 let btnStart=document.getElementById('btnStart');
 let btnCash=document.getElementById('btnCash');
 let mult=document.getElementById('mult');
 let msg=document.getElementById('msg');
 let plane=document.getElementById('plane');
 let audioCtx,engineOsc,engineGain;
+let names=['Kamau***','Achieng***','Otieno***','Wanjiru***','Mutua***','Njeri***','Kiptoo***','Amina***','Barasa***','Chebet***','Maina***','Zawadi***'];
 
 function setBet(v){document.getElementById('betInput').value=v;}
-
 function initAudio(){
 if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
 if(audioCtx.state==='suspended')audioCtx.resume();
 }
 function startEngine(){
-initAudio();
-stopEngine();
+initAudio();stopEngine();
 engineOsc=audioCtx.createOscillator();
 engineGain=audioCtx.createGain();
-engineOsc.type='sawtooth';
-engineOsc.frequency.value=70;
+engineOsc.type='sawtooth';engineOsc.frequency.value=70;
 engineGain.gain.value=0.04;
-engineOsc.connect(engineGain);
-engineGain.connect(audioCtx.destination);
+engineOsc.connect(engineGain);engineGain.connect(audioCtx.destination);
 engineOsc.start();
 }
-function stopEngine(){
-if(engineOsc){try{engineOsc.stop();}catch(e){} engineOsc=null;}
-}
+function stopEngine(){if(engineOsc){try{engineOsc.stop();}catch(e){}engineOsc=null;}}
 function playWin(){
 initAudio();
 [880,1174,1568].forEach(function(f,i){
@@ -91,8 +97,7 @@ o.type='sine';o.frequency.value=f;
 g.gain.setValueAtTime(0.15,audioCtx.currentTime+i*0.12);
 g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+i*0.12+0.35);
 o.connect(g);g.connect(audioCtx.destination);
-o.start(audioCtx.currentTime+i*0.12);
-o.stop(audioCtx.currentTime+i*0.12+0.4);
+o.start(audioCtx.currentTime+i*0.12);o.stop(audioCtx.currentTime+i*0.12+0.4);
 });
 }
 function playCrash(){
@@ -102,75 +107,80 @@ let data=buffer.getChannelData(0);
 for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
 let src=audioCtx.createBufferSource(),g=audioCtx.createGain();
 src.buffer=buffer;g.gain.value=0.35;
-src.connect(g);g.connect(audioCtx.destination);
-src.start();
+src.connect(g);g.connect(audioCtx.destination);src.start();
 }
-
 function addHistory(x){
 history.unshift(x);
 if(history.length>15)history.pop();
-let h=document.getElementById('history');
-h.innerHTML='';
+let h=document.getElementById('history');h.innerHTML='';
 history.forEach(function(v){
 let c=document.createElement('div');
 c.className='chip'+(v>=10?' big':v>=2?' mid':'');
-c.innerText=v.toFixed(2)+'x';
-h.appendChild(c);
+c.innerText=v.toFixed(2)+'x';h.appendChild(c);
 });
 }
-
+function makePlayers(){
+let shuffled=names.slice().sort(function(){return Math.random()-0.5;});
+players=shuffled.slice(0,8).map(function(n){
+return{name:n,bet:[50,100,100,200,500,1000][Math.floor(Math.random()*6)],target:1.1+Math.random()*Math.random()*6,done:false};
+});
+document.getElementById('pcount').innerText='('+(players.length+1)+')';
+renderPlayers(false);
+}
+function renderPlayers(ended){
+let list=document.getElementById('plist');list.innerHTML='';
+players.forEach(function(p){
+let row=document.createElement('div');
+let status='Anaruka...';
+if(p.done){status='✅ '+p.target.toFixed(2)+'x  $'+Math.floor(p.bet*p.target);row.className='row won';}
+else if(ended){status='💥 -$'+p.bet;row.className='row lost';}
+else row.className='row';
+row.innerHTML='<span>👤 '+p.name+'</span><span>$'+p.bet+'</span><span class="st">'+status+'</span>';
+list.appendChild(row);
+});
+}
 btnStart.onclick=function(){
 bet=Number(document.getElementById('betInput').value);
 if(bet<=0||bet>bal){alert('Bet si sahihi');return;}
-bal-=bet;
-document.getElementById('bal').innerText=bal;
-m=1;
-crashPoint=1+Math.random()*Math.random()*10;
-btnStart.disabled=true;
-btnCash.disabled=false;
-mult.className='';
-plane.innerText='✈️';
+bal-=bet;document.getElementById('bal').innerText=bal;
+m=1;crashPoint=1+Math.random()*Math.random()*10;
+btnStart.disabled=true;btnCash.disabled=false;
+mult.className='';plane.innerText='✈️';
 msg.innerText='Ndege inaruka... cash out kabla haija-crash!';
-startEngine();
+makePlayers();startEngine();
 timer=setInterval(function(){
 m+=0.01*m;
 mult.innerText=m.toFixed(2)+'x';
 btnCash.innerText='CASH OUT $'+Math.floor(bet*m);
 if(engineOsc)engineOsc.frequency.value=70+m*35;
-let x=Math.min((m-1)*70,340);
-let y=Math.min((m-1)*45,210);
+let changed=false;
+players.forEach(function(p){
+if(!p.done&&m>=p.target&&p.target<crashPoint){p.done=true;changed=true;}
+});
+if(changed)renderPlayers(false);
+let x=Math.min((m-1)*70,340),y=Math.min((m-1)*45,190);
 plane.style.transform='translate('+x+'px,-'+y+'px) rotate(-12deg)';
 if(m>=crashPoint){
-clearInterval(timer);
-stopEngine();
-playCrash();
+clearInterval(timer);stopEngine();playCrash();
 if(navigator.vibrate)navigator.vibrate(300);
-addHistory(crashPoint);
-mult.innerText=crashPoint.toFixed(2)+'x';
-mult.className='lose';
-plane.innerText='💥';
-msg.innerText='Imecrash! Umepoteza $'+bet;
-btnStart.disabled=false;
-btnCash.disabled=true;
-btnCash.innerText='CASH OUT';
+addHistory(crashPoint);renderPlayers(true);
+mult.innerText=crashPoint.toFixed(2)+'x';mult.className='lose';
+plane.innerText='💥';msg.innerText='Imecrash! Umepoteza $'+bet;
+btnStart.disabled=false;btnCash.disabled=true;btnCash.innerText='CASH OUT';
 setTimeout(function(){plane.innerText='✈️';plane.style.transform='';},1500);
 }
 },100);
 };
-
 btnCash.onclick=function(){
-clearInterval(timer);
-stopEngine();
-playWin();
+clearInterval(timer);stopEngine();playWin();
 addHistory(crashPoint);
-let win=Math.floor(bet*m);
-bal+=win;
+players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
+renderPlayers(true);
+let win=Math.floor(bet*m);bal+=win;
 document.getElementById('bal').innerText=bal;
 mult.className='win';
 msg.innerText='🎉 Umecash out kwa '+m.toFixed(2)+'x! Umepata $'+win+' (ingecrash '+crashPoint.toFixed(2)+'x)';
-btnStart.disabled=false;
-btnCash.disabled=true;
-btnCash.innerText='CASH OUT';
+btnStart.disabled=false;btnCash.disabled=true;btnCash.innerText='CASH OUT';
 plane.style.transform='';
 };
 </script>
