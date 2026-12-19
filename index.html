@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aviator Game</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
+#plane{font-size:70px;margin:30px;transition:transform .1s}
+#mult{font-size:45px;color:#00ff88;font-weight:bold}
+button{padding:15px 30px;font-size:20px;border:0;border-radius:10px;margin:10px}
+#start{background:#00aa55;color:#fff}
+#cash{background:#ffaa00}
+input{padding:12px;font-size:18px;width:120px;text-align:center}
+</style>
+</head>
+<body>
+<h1>✈️ Aviator</h1>
+<p>Balance: $<span id="bal">1000</span></p>
+<div id="plane">✈️</div>
+<div id="mult">1.00x</div>
+<p id="msg">Weka bet, bonyeza Start</p>
+<input id="bet" type="number" value="100">
+<br>
+<button id="start" onclick="start()">START</button>
+<button id="cash" onclick="cash()" disabled>CASH OUT</button>
+<script>
+let bal=1000,m=1,timer,crash,bet=0;
+function start(){
+bet=+document.getElementById('bet').value;
+if(bet<=
