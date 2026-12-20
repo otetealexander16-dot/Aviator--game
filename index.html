@@ -14,10 +14,13 @@ body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;
 #btnLogin{background:#e11d2e;color:#fff;width:90%}
 #btnDeposit{background:#f7c600;color:#000;padding:10px 18px;font-size:16px}
 #btnWithdraw{background:#ff9800;color:#000;padding:10px 18px;font-size:16px}
+#btnShare{background:#25D366;color:#fff;padding:12px 20px;font-size:17px}
+#btnCopy{background:#2c2c3a;color:#fff;padding:12px 20px;font-size:17px}
 #btnConfirmDeposit{background:#00a651;color:#fff;width:90%}
 #btnConfirmWithdraw{background:#ff9800;color:#000;width:90%}
 .closeBtn{background:#2c2c3a;color:#fff;width:90%}
 #btnLogout{background:#2c2c3a;color:#fff;padding:8px 16px;font-size:14px}
+#shareMsg{color:#00ff88;min-height:20px;font-weight:bold}
 #history{max-width:500px;margin:12px auto 0;display:flex;gap:6px;overflow-x:auto;padding:4px;min-height:34px}
 .chip{flex:0 0 auto;background:#1c2b4a;color:#6db3ff;padding:6px 12px;border-radius:14px;font-size:14px;font-weight:bold}
 .chip.mid{background:#2d1b4e;color:#c77dff}
@@ -88,6 +91,10 @@ button:disabled{opacity:.4}
 <p>Karibu, <b id="userName"></b> <button id="btnLogout">Logout</button></p>
 <button id="btnDeposit">Deposit</button>
 <button id="btnWithdraw">🏧 Withdraw</button>
+<br>
+<button id="btnShare">📲 Share WhatsApp</button>
+<button id="btnCopy">🔗 Copy Link</button>
+<p id="shareMsg"></p>
 
 <div id="depositBox" class="hidden">
 <h2>💰 Deposit (Demo)</h2>
@@ -187,6 +194,25 @@ document.getElementById('bal').innerText=fmt(bal);
 document.getElementById('withdrawBal').innerText=fmt(bal);
 if(user)localStorage.setItem('aviator_bal_'+user,bal);
 }
+function shareText(){
+return '✈️ Cheza Aviator yangu! Nimetengeneza game mwenyewe 🔥\n'+location.href;
+}
+document.getElementById('btnShare').onclick=function(){
+let url='https://wa.me/?text='+encodeURIComponent(shareText());
+window.open(url,'_blank');
+};
+document.getElementById('btnCopy').onclick=function(){
+let done=function(){
+document.getElementById('shareMsg').innerText='✅ Link imecopy-iwa! Paste WhatsApp kwa marafiki.';
+};
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(location.href).then(done).catch(function(){
+prompt('Copy link hii:',location.href);
+});
+}else{
+prompt('Copy link hii:',location.href);
+}
+};
 function buildPanels(){
 [0,1].forEach(function(i){
 let n=i+1;
@@ -422,29 +448,4 @@ if(m>=crashPoint)endFlight();
 function cashOut(i,isAuto,atMult){
 let b=bets[i];
 if(phase!=='flying'||!b.placed||b.cashed)return;
-b.cashed=true;b.win=Math.floor(b.amount*atMult*100)/100;
-bal+=b.win;saveBal();playWin();
-addToLeaderboard(user,atMult,b.win);
-setStatus(i,(isAuto?'🤖 AUTO ':'🎉 ')+atMult.toFixed(2)+'x = '+fmt(b.win)+' KES 🏆','#00ff88');
-updateButtons();
-}
-function endFlight(){
-phase='ended';clearInterval(flyTimer);stopEngine();
-addHistory(crashPoint);
-players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
-renderPlayers(true);
-mult.innerText=crashPoint.toFixed(2)+'x';mult.className='lose';
-plane.innerText='💥';
-msg.innerText='💥 FLEW AWAY! Imecrash '+crashPoint.toFixed(2)+'x';
-bets.forEach(function(b,i){
-if(b.placed&&!b.cashed)setStatus(i,'💥 Imepotea: -'+fmt(b.amount)+' KES','#e11d2e');
-});
-if(bets.some(function(b){return b.placed&&!b.cashed;})){
-playCrash();if(navigator.vibrate)navigator.vibrate(300);
-}
-updateButtons();
-setTimeout(startWaiting,2500);
-}
-</script>
-</body>
-</html>
+b.cashed=true;b.win=Math.floor(b.amount
