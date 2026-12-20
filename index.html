@@ -36,6 +36,15 @@ button{padding:16px 28px;font-size:20px;font-weight:bold;border:0;border-radius:
 button:disabled{opacity:.35}
 .win{color:#00ff88!important}
 .lose{color:#e11d2e!important}
+.autoRow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;background:#14141d;padding:12px;border-radius:12px}
+.autoRow label{font-weight:bold}
+#autoInput{width:90px;padding:10px;font-size:18px}
+.switch{position:relative;width:54px;height:30px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#444;border-radius:30px;cursor:pointer;transition:.2s}
+.slider:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:#00a651}
+.switch input:checked + .slider:before{transform:translateX(24px)}
 .players{text-align:left}
 .players h3{margin:0 0 10px}
 .row{display:flex;justify-content:space-between;padding:9px 10px;border-radius:10px;background:#14141d;margin-bottom:6px;font-size:15px}
@@ -114,6 +123,15 @@ button:disabled{opacity:.35}
 <button onclick="setBet(500)">500</button>
 <button onclick="setBet(1000)">1000</button>
 </div>
+<div class="autoRow">
+<label>🤖 Auto Cash Out</label>
+<label class="switch">
+<input type="checkbox" id="autoToggle">
+<span class="slider"></span>
+</label>
+<input id="autoInput" type="number" step="0.10" min="1.10" value="2.00">
+<b>x</b>
+</div>
 <button id="btnStart">START</button>
 <button id="btnCash" disabled>CASH OUT</button>
 </div>
@@ -126,7 +144,7 @@ button:disabled{opacity:.35}
 <script>
 let user=localStorage.getItem('aviator_user')||'';
 let bal=Number(localStorage.getItem('aviator_bal_'+user))||1000;
-let m=1,timer,crashPoint,bet=0;
+let m=1,timer,crashPoint,bet=0,autoTarget=0;
 let history=[],players=[];
 let btnStart=document.getElementById('btnStart');
 let btnCash=document.getElementById('btnCash');
@@ -255,14 +273,30 @@ row.innerHTML='<span>👤 '+p.name+'</span><span>$'+p.bet+'</span><span class="s
 list.appendChild(row);
 });
 }
+function doCashOut(isAuto){
+clearInterval(timer);stopEngine();playWin();
+addHistory(crashPoint);
+players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
+renderPlayers(true);
+let win=Math.floor(bet*m);bal+=win;saveBal();
+mult.className='win';
+msg.innerText=(isAuto?'🤖 AUTO CASH OUT! ':'🎉 ')+'Umecash out kwa '+m.toFixed(2)+'x! Umepata $'+win+' (ingecrash '+crashPoint.toFixed(2)+'x)';
+btnStart.disabled=false;btnCash.disabled=true;btnCash.innerText='CASH OUT';
+plane.style.transform='';
+}
 btnStart.onclick=function(){
 bet=Number(document.getElementById('betInput').value);
 if(bet<=0||bet>bal){alert('Bet si sahihi');return;}
+autoTarget=0;
+if(document.getElementById('autoToggle').checked){
+autoTarget=Number(document.getElementById('autoInput').value);
+if(autoTarget<1.10){alert('Auto Cash Out iwe 1.10x au zaidi');return;}
+}
 bal-=bet;saveBal();
 m=1;crashPoint=1+Math.random()*Math.random()*10;
 btnStart.disabled=true;btnCash.disabled=false;
 mult.className='';plane.innerText='✈️';
-msg.innerText='Ndege inaruka... cash out kabla haija-crash!';
+msg.innerText=autoTarget?('🤖 Auto Cash Out imewashwa: '+autoTarget.toFixed(2)+'x'):'Ndege inaruka... cash out kabla haija-crash!';
 makePlayers();startEngine();
 timer=setInterval(function(){
 m+=0.01*m;
@@ -276,6 +310,12 @@ if(!p.done&&m>=p.target&&p.target<crashPoint){p.done=true;changed=true;}
 if(changed)renderPlayers(false);
 let x=Math.min((m-1)*70,340),y=Math.min((m-1)*45,190);
 plane.style.transform='translate('+x+'px,-'+y+'px) rotate(-12deg)';
+if(autoTarget&&m>=autoTarget&&autoTarget<crashPoint){
+m=autoTarget;
+mult.innerText=m.toFixed(2)+'x';
+doCashOut(true);
+return;
+}
 if(m>=crashPoint){
 clearInterval(timer);stopEngine();playCrash();
 if(navigator.vibrate)navigator.vibrate(300);
@@ -287,17 +327,7 @@ setTimeout(function(){plane.innerText='✈️';plane.style.transform='';},1500);
 }
 },100);
 };
-btnCash.onclick=function(){
-clearInterval(timer);stopEngine();playWin();
-addHistory(crashPoint);
-players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
-renderPlayers(true);
-let win=Math.floor(bet*m);bal+=win;saveBal();
-mult.className='win';
-msg.innerText='🎉 Umecash out kwa '+m.toFixed(2)+'x! Umepata $'+win+' (ingecrash '+crashPoint.toFixed(2)+'x)';
-btnStart.disabled=false;btnCash.disabled=true;btnCash.innerText='CASH OUT';
-plane.style.transform='';
-};
+btnCash.onclick=function(){doCashOut(false);};
 </script>
 </body>
 </html>
