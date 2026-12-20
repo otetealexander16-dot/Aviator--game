@@ -449,3 +449,29 @@ function cashOut(i,isAuto,atMult){
 let b=bets[i];
 if(phase!=='flying'||!b.placed||b.cashed)return;
 b.cashed=true;b.win=Math.floor(b.amount
+*atMult*100)/100;
+bal+=b.win;saveBal();playWin();
+addToLeaderboard(user,atMult,b.win);
+setStatus(i,(isAuto?'🤖 AUTO ':'🎉 ')+atMult.toFixed(2)+'x = '+fmt(b.win)+' KES 🏆','#00ff88');
+updateButtons();
+}
+function endFlight(){
+phase='ended';clearInterval(flyTimer);stopEngine();
+addHistory(crashPoint);
+players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
+renderPlayers(true);
+mult.innerText=crashPoint.toFixed(2)+'x';mult.className='lose';
+plane.innerText='💥';
+msg.innerText='💥 FLEW AWAY! Imecrash '+crashPoint.toFixed(2)+'x';
+bets.forEach(function(b,i){
+if(b.placed&&!b.cashed)setStatus(i,'💥 Imepotea: -'+fmt(b.amount)+' KES','#e11d2e');
+});
+if(bets.some(function(b){return b.placed&&!b.cashed;})){
+playCrash();if(navigator.vibrate)navigator.vibrate(300);
+}
+updateButtons();
+setTimeout(startWaiting,2500);
+}
+</script>
+</body>
+</html>
