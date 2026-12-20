@@ -1,29 +1,260 @@
-// DAILY BONUS
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aviator Game</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:#fff;text-align:center}
+.box{max-width:480px;margin:auto;padding:12px}
+.card{background:#1e293b;border-radius:14px;padding:14px;margin:10px 0}
+input{width:90%;padding:12px;border-radius:8px;border:none;font-size:16px;margin:6px 0}
+button{cursor:pointer}
+.bigbtn{width:95%;padding:14px;border:none;border-radius:10px;background:#e11d2e;color:#fff;font-size:18px;font-weight:bold}
+#shareRow{display:flex;gap:8px}
+#shareRow button{flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold;color:#fff}
+#btnShare{background:#25D366}
+#btnCopy{background:#334155}
+#histRow{display:flex;gap:6px;overflow-x:auto;padding:6px}
+.hist{background:#334155;padding:4px 10px;border-radius:20px;font-size:13px}
+#sky{background:linear-gradient(#020617,#1e3a8a);border-radius:14px;padding:20px;min-height:170px;position:relative;overflow:hidden}
+#plane{font-size:54px;transition:all .2s}
+#mult{font-size:48px;font-weight:bold}
+#mult.win{color:#00ff88}
+#mult.lose{color:#e11d2e}
+.panel{background:#1e293b;border-radius:14px;padding:12px;margin:10px 0}
+.betbtn{width:95%;padding:14px;border:none;border-radius:10px;font-size:17px;font-weight:bold;color:#fff;background:#16a34a}
+.cashbtn{background:#f59e0b;color:#000}
+.waitbtn{background:#475569}
+.status{min-height:20px;font-weight:bold}
+.row{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid #334155;font-size:14px}
+.small{font-size:13px;color:#cbd5e1}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>✈️ AVIATOR</h1>
+<div id="authBox" class="card">
+<h3>Karibu!</h3>
+<input id="username" placeholder="Weka jina lako">
+<button id="btnLogin" class="bigbtn">LOGIN / ANZA</button>
+<p class="small">Balance ya kuanza: 1,000 KES</p>
+</div>
+<div id="gameBox" style="display:none">
+<div class="card">
+<div id="userLabel"></div>
+<h2 id="balLabel"></h2>
+<div id="shareRow">
+<button id="btnShare">📲 Share WhatsApp</button>
+<button id="btnCopy">🔗 Copy Link</button>
+</div>
+</div>
+<div id="histRow"></div>
+<div id="sky">
+<div id="plane">✈️</div>
+<div id="mult">1.00x</div>
+<div id="msg">Subiri...</div>
+</div>
+<div id="panels"></div>
+<div class="card">
+<h3>👥 Wachezaji</h3>
+<div id="players"></div>
+</div>
+<div class="card">
+<h3>🏆 Leaderboard</h3>
+<div id="leaderboard"></div>
+</div>
+<button id="btnLogout" class="bigbtn" style="background:#334155">Logout</button>
+</div>
+</div>
+<script>
+var user=localStorage.getItem('aviator_user')||'';
+var bal=parseFloat(localStorage.getItem('aviator_bal')||'1000');
+var phase='waiting',curMult=1,crashPoint=1,flyTimer=null,waitTimer=null;
+var bets=[{placed:false,amount:0,cashed:false,win:0},{placed:false,amount:0,cashed:false,win:0}];
+var players=[],historyArr=JSON.parse(localStorage.getItem('aviator_hist')||'[]');
+var names=['Brian','Faith','Kevin','Mercy','Dennis','Sharon','Peter','Grace','John','Ann'];
+var mult=document.getElementById('mult'),plane=document.getElementById('plane'),msg=document.getElementById('msg');
+function fmt(n){return n.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function saveBal(){localStorage.setItem('aviator_bal',bal);document.getElementById('balLabel').innerText='💰 '+fmt(bal)+' KES';}
+function beep(f,d){try{var c=new(window.AudioContext||window.webkitAudioContext)();var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.stop(c.currentTime+d);}catch(e){}}
+function playWin(){beep(880,0.3);setTimeout(function(){beep(1320,0.3);},150);}
+function playCrash(){beep(160,0.6);}
+function stopEngine(){}
+function getLeaderboard(){return JSON.parse(localStorage.getItem('aviator_lb')||'[]');}
+function addToLeaderboard(name,m,win){
+var lb=getLeaderboard();lb.push({name:name,mult:m,win:win});
+lb.sort(function(a,b){return b.win-a.win;});lb=lb.slice(0,10);
+localStorage.setItem('aviator_lb',JSON.stringify(lb));renderLeaderboard();
+}
+function renderLeaderboard(){
+var lb=getLeaderboard(),h='';
+if(!lb.length)h='<p class="small">Bado hakuna wins. Kuwa wa kwanza!</p>';
+lb.forEach(function(e,i){h+='<div class="row"><span>'+(i+1)+'. '+e.name+'</span><span>'+e.mult.toFixed(2)+'x</span><b>'+fmt(e.win)+' KES</b></div>';});
+document.getElementById('leaderboard').innerHTML=h;
+}function renderHistory(){
+var h='';historyArr.slice(-10).reverse().forEach(function(x){h+='<span class="hist">'+x.toFixed(2)+'x</span>';});
+document.getElementById('histRow').innerHTML=h;
+}
+function addHistory(x){historyArr.push(x);localStorage.setItem('aviator_hist',JSON.stringify(historyArr.slice(-30)));renderHistory();}
+function buildPanels(){
+var h='';
+for(var i=0;i<2;i++){
+h+='<div class="panel"><b>Bet '+(i+1)+'</b>';
+h+='<input id="amt'+i+'" type="number" value="100" min="10">';
+h+='<input id="auto'+i+'" type="number" step="0.1" placeholder="Auto cashout mfano 2.0">';
+h+='<button id="btn'+i+'" class="betbtn" onclick="betClick('+i+')">WEKA BET</button>';
+h+='<div id="status'+i+'" class="status"></div></div>';
+}
+document.getElementById('panels').innerHTML=h;
+}
+function setStatus(i,t,c){var e=document.getElementById('status'+i);e.innerText=t;e.style.color=c||'#fff';}
+function updateButtons(){
+for(var i=0;i<2;i++){
+var b=document.getElementById('btn'+i),bet=bets[i];
+b.className='betbtn';
+if(phase==='waiting'){
+if(bet.placed){b.innerText='❌ CANCEL '+fmt(bet.amount);b.classList.add('waitbtn');}
+else b.innerText='WEKA BET';
+}else if(phase==='flying'){
+if(bet.placed&&!bet.cashed){b.innerText='💸 CASH OUT '+fmt(bet.amount*curMult);b.classList.add('cashbtn');}
+else{b.innerText='Subiri round iishe';b.classList.add('waitbtn');}
+}else{b.innerText='Subiri...';b.classList.add('waitbtn');}
+}
+}
+function betClick(i){
+var bet=bets[i];
+if(phase==='waiting'){
+if(bet.placed){bal+=bet.amount;bet.placed=false;saveBal();setStatus(i,'Bet imecancel-iwa','#f59e0b');}
+else{
+var amt=parseFloat(document.getElementById('amt'+i).value);
+if(!amt||amt<10){alert('Weka angalau 10 KES');return;}
+if(amt>bal){alert('Balance haitoshi!');return;}
+bal-=amt;bet.placed=true;bet.amount=amt;bet.cashed=false;bet.win=0;saveBal();
+setStatus(i,'✅ Bet: '+fmt(amt)+' KES','#00ff88');
+}
+updateButtons();
+}else if(phase==='flying'&&bet.placed&&!bet.cashed){
+cashOut(i,curMult,false);
+}
+}
+function cashOut(i,atMult,isAuto){
+var bet=bets[i];if(!bet.placed||bet.cashed)return;
+bet.cashed=true;bet.win=Math.floor(bet.amount*atMult*100)/100;
+bal+=bet.win;saveBal();playWin();
+addToLeaderboard(user,atMult,bet.win);
+setStatus(i,(isAuto?'🤖 AUTO ':'🎉 ')+atMult.toFixed(2)+'x = '+fmt(bet.win)+' KES 🏆','#00ff88');
+updateButtons();
+}
+function makePlayers(){
+players=[];var shuffled=names.slice().sort(function(){return Math.random()-0.5;});
+for(var i=0;i<6;i++)players.push({name:shuffled[i],amount:[50,100,200,500,1000][Math.floor(Math.random()*5)],target:1.2+Math.random()*4,done:false});
+renderPlayers(false);
+}
+function renderPlayers(ended){
+var h='';
+players.forEach(function(p){
+var st='⏳',c='#fff';
+if(p.done){st='✅ '+p.target.toFixed(2)+'x = '+fmt(p.amount*p.target);c='#00ff88';}
+else if(ended){st='💥 -'+fmt(p.amount);c='#e11d2e';}
+h+='<div class="row"><span>'+p.name+'</span><span>'+fmt(p.amount)+'</span><span style="color:'+c+'">'+st+'</span></div>';
+});
+document.getElementById('players').innerHTML=h;
+}
+function startWaiting(){
+phase='waiting';curMult=1;
+bets.forEach(function(b){b.placed=false;b.cashed=false;b.win=0;});
+setStatus(0,'');setStatus(1,'');
+mult.innerText='1.00x';mult.className='';plane.innerText='✈️';plane.style.transform='translateX(0)';
+makePlayers();updateButtons();
+var t=5;msg.innerText='⏳ Inaanza baada ya '+t+'... Weka bet!';
+clearInterval(waitTimer);
+waitTimer=setInterval(function(){
+t--;if(t>0)msg.innerText='⏳ Inaanza baada ya '+t+'... Weka bet!';
+else{clearInterval(waitTimer);startFlight();}
+},1000);
+}
+function startFlight(){
+phase='flying';
+crashPoint=Math.max(1,Math.min(100,0.99/(1-Math.random())));
+if(Math.random()<0.03)crashPoint=1;
+msg.innerText='🚀 Inaruka! Cash out kabla haija-crash!';
+updateButtons();
+clearInterval(flyTimer);
+flyTimer=setInterval(function(){
+curMult=Math.floor(curMult*1.03*100)/100;
+if(curMult>=crashPoint){curMult=crashPoint;endFlight();return;}
+mult.innerText=curMult.toFixed(2)+'x';mult.className='win';
+plane.style.transform='translateX('+Math.min(180,(curMult-1)*40)+'px) translateY(-'+Math.min(60,(curMult-1)*15)+'px)';
+players.forEach(function(p){if(!p.done&&curMult>=p.target)p.done=true;});
+renderPlayers(false);
+for(var i=0;i<2;i++){
+var a=parseFloat(document.getElementById('auto'+i).value);
+if(bets[i].placed&&!bets[i].cashed&&a&&curMult>=a)cashOut(i,a,true);
+}
+updateButtons();
+},100);
+}
+function endFlight(){
+phase='ended';clearInterval(flyTimer);
+addHistory(crashPoint);
+players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
+renderPlayers(true);
+mult.innerText=crashPoint.toFixed(2)+'x';mult.className='lose';
+plane.innerText='💥';
+msg.innerText='💥 FLEW AWAY! Imecrash '+crashPoint.toFixed(2)+'x';
+bets.forEach(function(b,i){
+if(b.placed&&!b.cashed)setStatus(i,'💥 Imepotea: -'+fmt(b.amount)+' KES','#e11d2e');
+});
+if(bets.some(function(b){return b.placed&&!b.cashed;})){
+playCrash();if(navigator.vibrate)navigator.vibrate(300);
+}
+updateButtons();
+setTimeout(startWaiting,2500);
+  }function showGame(){
+document.getElementById('authBox').style.display='none';
+document.getElementById('gameBox').style.display='block';
+document.getElementById('userLabel').innerText='👋 Karibu, '+user+'!';
+saveBal();
+}
+document.getElementById('btnLogin').onclick=function(){
+var n=document.getElementById('username').value.trim();
+if(!n){alert('Weka jina kwanza');return;}
+user=n;localStorage.setItem('aviator_user',user);showGame();
+};
+document.getElementById('btnLogout').onclick=function(){
+localStorage.removeItem('aviator_user');location.reload();
+};
+document.getElementById('btnShare').onclick=function(){
+var txt='✈️ Cheza Aviator na mimi! Shinda KES: '+location.href;
+window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+};
+document.getElementById('btnCopy').onclick=function(){
+navigator.clipboard.writeText(location.href).then(function(){alert('🔗 Link imecopy-iwa!');});
+};
 var btnBonus=document.createElement('button');
 btnBonus.innerText='🎁 +500 Bonus';
-btnBonus.style.cssText='flex:1;background:#f59e0b;color:#000;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;';
+btnBonus.style.background='#f59e0b';btnBonus.style.color='#000';
 document.getElementById('shareRow').appendChild(btnBonus);
 function checkBonus(){
 if(!user)return;
 var today=new Date().toDateString();
-if(localStorage.getItem('aviator_bonus_'+user)===today){
-btnBonus.innerText='✅ Imechukuliwa';
-btnBonus.style.opacity='0.5';
-}else{
-btnBonus.innerText='🎁 +500 Bonus';
-btnBonus.style.opacity='1';
-}
+if(localStorage.getItem('aviator_bonus_'+user)===today){btnBonus.innerText='✅ Imechukuliwa';btnBonus.style.opacity='0.5';}
+else{btnBonus.innerText='🎁 +500 Bonus';btnBonus.style.opacity='1';}
 }
 btnBonus.onclick=function(){
 if(!user)return;
 var today=new Date().toDateString();
-if(localStorage.getItem('aviator_bonus_'+user)===today){
-alert('Umeshachukua bonus ya leo 😅 Rudi kesho upate 500 nyingine!');
-return;
-}
+if(localStorage.getItem('aviator_bonus_'+user)===today){alert('Umeshachukua bonus ya leo 😅 Rudi kesho!');return;}
 bal+=500;saveBal();playWin();
 localStorage.setItem('aviator_bonus_'+user,today);
 alert('🎉 Hongera '+user+'! Umepata 500 KES Daily Bonus!');
 checkBonus();
 };
 setInterval(checkBonus,1000);
+buildPanels();renderLeaderboard();renderHistory();
+if(user)showGame();
+startWaiting();
+</script>
+</body>
+</html>
