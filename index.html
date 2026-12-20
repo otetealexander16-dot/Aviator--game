@@ -5,14 +5,14 @@
 <title>Aviator Game</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;padding:15px}
+body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;padding:12px}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:auto}
 .logo{font-size:28px;font-weight:bold;color:#e11d2e;font-style:italic}
 .bal{background:#1c1c26;padding:10px 16px;border-radius:20px;color:#00ff88;font-weight:bold}
 #authBox,#depositBox,#withdrawBox{max-width:500px;margin:15px auto;background:#1c1c26;padding:20px;border-radius:16px}
-#authBox input,#depositBox input,#withdrawBox input{width:90%;margin:8px 0;font-size:17px}
+#authBox input,#depositBox input,#withdrawBox input{width:90%;margin:8px 0;font-size:17px;padding:14px;text-align:center;border-radius:10px;border:1px solid #333;background:#0f0f14;color:#fff}
 #btnLogin{background:#e11d2e;color:#fff;width:90%}
-#btnDeposit{background:#00a651;color:#fff;padding:10px 18px;font-size:16px}
+#btnDeposit{background:#f7c600;color:#000;padding:10px 18px;font-size:16px}
 #btnWithdraw{background:#ff9800;color:#000;padding:10px 18px;font-size:16px}
 #btnConfirmDeposit{background:#00a651;color:#fff;width:90%}
 #btnConfirmWithdraw{background:#ff9800;color:#000;width:90%}
@@ -22,32 +22,44 @@ body{font-family:Arial;background:#0f0f14;color:#fff;text-align:center;margin:0;
 .chip{flex:0 0 auto;background:#1c2b4a;color:#6db3ff;padding:6px 12px;border-radius:14px;font-size:14px;font-weight:bold}
 .chip.mid{background:#2d1b4e;color:#c77dff}
 .chip.big{background:#4e1030;color:#ff5da2}
-.stage{position:relative;max-width:500px;height:300px;margin:10px auto;background:radial-gradient(circle at bottom left,#2a0a12,#14141d 65%);border:1px solid #2c2c3a;border-radius:16px;overflow:hidden}
+.stage{position:relative;max-width:500px;height:260px;margin:10px auto;background:radial-gradient(circle at bottom left,#2a0a12,#14141d 65%);border:1px solid #2c2c3a;border-radius:16px;overflow:hidden}
 .grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,#ffffff10 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#ffffff10 40px)}
 #plane{position:absolute;left:20px;bottom:25px;font-size:64px;filter:drop-shadow(0 0 12px #e11d2e)}
-#mult{position:absolute;top:45%;width:100%;font-size:56px;font-weight:bold;text-shadow:0 4px 20px #000}
+#mult{position:absolute;top:42%;width:100%;font-size:52px;font-weight:bold;text-shadow:0 4px 20px #000}
+#countBar{position:absolute;bottom:0;left:0;height:6px;background:#e11d2e;width:100%}
 #msg{color:#aaa;min-height:22px}
-.panel{max-width:500px;margin:12px auto;background:#1c1c26;padding:18px;border-radius:16px}
-.panel h3{margin:0 0 12px}
-input{padding:14px;font-size:20px;width:130px;text-align:center;border-radius:10px;border:1px solid #333;background:#0f0f14;color:#fff}
-.quick button{background:#2c2c3a;color:#fff;padding:8px 14px;font-size:15px}
-button{padding:16px 28px;font-size:20px;font-weight:bold;border:0;border-radius:12px;margin:8px;cursor:pointer}
-#btnStart{background:#28a745;color:#fff;width:85%;max-width:500px}
-.cashBtn{background:#ff9800;color:#000;width:85%}
-button:disabled{opacity:.35}
+button{padding:14px 20px;font-size:18px;font-weight:bold;border:0;border-radius:12px;margin:6px;cursor:pointer}
+button:disabled{opacity:.4}
 .win{color:#00ff88!important}
 .lose{color:#e11d2e!important}
-.autoRow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;background:#14141d;padding:12px;border-radius:12px}
-.autoRow label{font-weight:bold;font-size:15px}
-.autoInput{width:90px;padding:10px;font-size:18px}
+.betPanel{max-width:500px;margin:10px auto;background:#1c1c26;padding:14px;border-radius:16px}
+.tabs{display:flex;justify-content:center;gap:0;background:#14141d;border-radius:20px;padding:4px;width:220px;margin:0 auto 14px}
+.tab{flex:1;padding:7px;border-radius:16px;color:#888;font-weight:bold;cursor:pointer}
+.tab.active{background:#2c2c3a;color:#fff}
+.betRow{display:flex;gap:12px;align-items:stretch}
+.betLeft{flex:1}
+.amountRow{display:flex;align-items:center;justify-content:center;gap:8px}
+.pm{width:38px;height:38px;padding:0;border-radius:50%;background:#2c2c3a;color:#fff;font-size:22px;margin:0}
+.amount{width:105px;padding:10px 4px;font-size:20px;font-weight:bold;text-align:center;border-radius:10px;border:1px solid #333;background:#0f0f14;color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.quick button{background:#14141d;color:#ccc;padding:8px;font-size:14px;margin:0;border-radius:16px}
+.bigBet{flex:1;background:#1faa00;color:#fff;font-size:24px;border-radius:16px;margin:0;line-height:1.25}
+.bigBet small{font-size:17px;font-weight:normal}
+.bigBet.cancel{background:#e11d2e}
+.bigBet.cash{background:#ff9800;color:#000}
+.bigBet.done{background:#2c2c3a;color:#00ff88}
+.autoArea{display:none;margin-top:12px;background:#14141d;padding:12px;border-radius:12px}
+.autoArea.show{display:flex;align-items:center;justify-content:center;gap:10px}
+.autoInput{width:85px;padding:10px;font-size:18px;text-align:center;border-radius:10px;border:1px solid #333;background:#0f0f14;color:#fff}
 .switch{position:relative;width:54px;height:30px;flex:0 0 auto}
 .switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;background:#444;border-radius:30px;cursor:pointer;transition:.2s}
+.slider{position:absolute;inset:0;background:#444;border-radius:30px;cursor:pointer}
 .slider:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
 .switch input:checked + .slider{background:#00a651}
 .switch input:checked + .slider:before{transform:translateX(24px)}
-.betStatus{min-height:22px;color:#aaa;font-weight:bold}
-.players{text-align:left}
+.betStatus{min-height:20px;color:#aaa;font-weight:bold;margin:10px 0 0}
+.panel{max-width:500px;margin:12px auto;background:#1c1c26;padding:16px;border-radius:16px;text-align:left}
+.panel h3{margin:0 0 10px}
 .row{display:flex;justify-content:space-between;padding:9px 10px;border-radius:10px;background:#14141d;margin-bottom:6px;font-size:15px}
 .row .st{font-weight:bold;color:#aaa}
 .row.won .st{color:#00ff88}
@@ -59,12 +71,12 @@ button:disabled{opacity:.35}
 <body>
 <div class="top">
 <div class="logo">✈ Aviator</div>
-<div class="bal">$ <span id="bal">1000</span></div>
+<div class="bal"><span id="bal">1000</span> KES</div>
 </div>
 
 <div id="authBox">
 <h2>🔐 LOGIN</h2>
-<p style="color:#aaa">Weka jina lako uanze kucheza. Balance yako itahifadhiwa.</p>
+<p style="color:#aaa">Weka jina lako uanze kucheza.</p>
 <input id="nameInput" type="text" placeholder="Jina lako">
 <br>
 <button id="btnLogin">LOGIN / ANZA</button>
@@ -72,20 +84,13 @@ button:disabled{opacity:.35}
 
 <div id="gameBox" class="hidden">
 <p>Karibu, <b id="userName"></b> <button id="btnLogout">Logout</button></p>
-<button id="btnDeposit">💰 DEPOSIT</button>
-<button id="btnWithdraw">🏧 WITHDRAW</button>
+<button id="btnDeposit">Deposit</button>
+<button id="btnWithdraw">🏧 Withdraw</button>
 
 <div id="depositBox" class="hidden">
 <h2>💰 Deposit (Demo)</h2>
 <input id="phoneInput" type="tel" placeholder="Namba ya simu 07...">
-<br>
 <input id="depositInput" type="number" value="500">
-<div class="quick">
-<button onclick="setDeposit(100)">100</button>
-<button onclick="setDeposit(500)">500</button>
-<button onclick="setDeposit(1000)">1000</button>
-<button onclick="setDeposit(5000)">5000</button>
-</div>
 <button id="btnConfirmDeposit">✅ CONFIRM DEPOSIT</button>
 <button class="closeBtn" onclick="hideBox('depositBox')">Funga</button>
 <p id="depositMsg" style="color:#00ff88"></p>
@@ -93,16 +98,9 @@ button:disabled{opacity:.35}
 
 <div id="withdrawBox" class="hidden">
 <h2>🏧 Withdraw (Demo)</h2>
-<p style="color:#aaa">Balance yako: $<span id="withdrawBal"></span></p>
+<p style="color:#aaa">Balance: <span id="withdrawBal"></span> KES</p>
 <input id="withdrawPhone" type="tel" placeholder="Namba ya simu 07...">
-<br>
 <input id="withdrawInput" type="number" value="500">
-<div class="quick">
-<button onclick="setWithdraw(100)">100</button>
-<button onclick="setWithdraw(500)">500</button>
-<button onclick="setWithdraw(1000)">1000</button>
-<button onclick="setWithdraw(bal)">YOTE</button>
-</div>
 <button id="btnConfirmWithdraw">✅ CONFIRM WITHDRAW</button>
 <button class="closeBtn" onclick="hideBox('withdrawBox')">Funga</button>
 <p id="withdrawMsg" style="color:#00ff88"></p>
@@ -112,79 +110,139 @@ button:disabled{opacity:.35}
 <div class="stage">
 <div class="grid"></div>
 <div id="plane">✈️</div>
-<div id="mult">1.00x</div>
+<div id="mult">Inangoja...</div>
+<div id="countBar"></div>
 </div>
-<p id="msg">Weka bet zako, bonyeza START 🔊</p>
-<button id="btnStart">▶ START ROUND</button>
+<p id="msg">Weka bet, round inaanza yenyewe 🔊</p>
+
+<div class="betPanel" id="panel1"></div>
+<div class="betPanel" id="panel2"></div>
 
 <div class="panel">
-<h3>🟢 BET 1</h3>
-<input id="bet1Input" type="number" value="100">
-<div class="quick">
-<button onclick="setBet(1,50)">50</button>
-<button onclick="setBet(1,100)">100</button>
-<button onclick="setBet(1,500)">500</button>
-</div>
-<div class="autoRow">
-<label>🤖 Auto</label>
-<label class="switch"><input type="checkbox" id="auto1Toggle"><span class="slider"></span></label>
-<input class="autoInput" id="auto1Input" type="number" step="0.10" value="1.50"><b>x</b>
-</div>
-<p class="betStatus" id="status1"></p>
-<button class="cashBtn" id="btnCash1" disabled>CASH OUT 1</button>
-</div>
-
-<div class="panel">
-<h3>🟠 BET 2</h3>
-<div class="autoRow" style="margin:0 0 12px">
-<label>Washa Bet 2</label>
-<label class="switch"><input type="checkbox" id="bet2Toggle" checked><span class="slider"></span></label>
-</div>
-<input id="bet2Input" type="number" value="100">
-<div class="quick">
-<button onclick="setBet(2,50)">50</button>
-<button onclick="setBet(2,100)">100</button>
-<button onclick="setBet(2,500)">500</button>
-</div>
-<div class="autoRow">
-<label>🤖 Auto</label>
-<label class="switch"><input type="checkbox" id="auto2Toggle"><span class="slider"></span></label>
-<input class="autoInput" id="auto2Input" type="number" step="0.10" value="3.00"><b>x</b>
-</div>
-<p class="betStatus" id="status2"></p>
-<button class="cashBtn" id="btnCash2" disabled>CASH OUT 2</button>
-</div>
-
-<div class="panel players">
-<h3>👥 Wachezaji <span id="pcount"></span></h3>
-<div id="plist"><p style="color:#aaa">Bonyeza START, wachezaji wataingia...</p></div>
+<h3>ALL BETS <span id="pcount"></span></h3>
+<div id="plist"><p style="color:#aaa">Wachezaji wataingia round ikianza...</p></div>
 </div>
 </div>
 
 <script>
 let user=localStorage.getItem('aviator_user')||'';
 let bal=Number(localStorage.getItem('aviator_bal_'+user))||1000;
-let m=1,timer,crashPoint,playing=false;
-let bets=[null,null];
+let m=1,crashPoint=1,phase='waiting',count=5;
+let flyTimer,countTimer;
 let history=[],players=[];
-let btnStart=document.getElementById('btnStart');
+let bets=[
+{amount:20,placed:false,cashed:false,auto:1.50,autoOn:false},
+{amount:20,placed:false,cashed:false,auto:3.00,autoOn:false}
+];
 let mult=document.getElementById('mult');
 let msg=document.getElementById('msg');
 let plane=document.getElementById('plane');
 let audioCtx,engineOsc,engineGain;
-let names=['Kamau***','Achieng***','Otieno***','Wanjiru***','Mutua***','Njeri***','Kiptoo***','Amina***','Barasa***','Chebet***','Maina***','Zawadi***'];
+let names=['1***1','6***9','5***4','2***0','h***n','2***6','5***6','Kamau***','Achieng***','Otieno***','Wanjiru***','Amina***'];
 
+function fmt(n){return Number(n).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function saveBal(){
-document.getElementById('bal').innerText=bal;
-document.getElementById('withdrawBal').innerText=bal;
+document.getElementById('bal').innerText=fmt(bal);
+document.getElementById('withdrawBal').innerText=fmt(bal);
 if(user)localStorage.setItem('aviator_bal_'+user,bal);
+}
+function buildPanels(){
+[0,1].forEach(function(i){
+let n=i+1;
+document.getElementById('panel'+n).innerHTML=
+'<div class="tabs"><div class="tab active" id="tabBet'+n+'" onclick="showTab('+i+',false)">Bet</div>'+
+'<div class="tab" id="tabAuto'+n+'" onclick="showTab('+i+',true)">Auto</div></div>'+
+'<div class="betRow"><div class="betLeft">'+
+'<div class="amountRow"><button class="pm" onclick="changeAmount('+i+',-10)">−</button>'+
+'<input class="amount" id="amount'+n+'" type="number" value="'+bets[i].amount+'" oninput="syncAmount('+i+')">'+
+'<button class="pm" onclick="changeAmount('+i+',10)">+</button></div>'+
+'<div class="quick">'+
+'<button onclick="setAmount('+i+',100)">100</button>'+
+'<button onclick="setAmount('+i+',200)">200</button>'+
+'<button onclick="setAmount('+i+',500)">500</button>'+
+'<button onclick="setAmount('+i+',10000)">10,000</button>'+
+'</div></div>'+
+'<button class="bigBet" id="bigBtn'+n+'" onclick="bigBtnClick('+i+')"></button>'+
+'</div>'+
+'<div class="autoArea" id="autoArea'+n+'"><b>🤖 Auto Cash Out</b>'+
+'<label class="switch"><input type="checkbox" id="autoToggle'+n+'" onchange="syncAuto('+i+')"><span class="slider"></span></label>'+
+'<input class="autoInput" id="autoInput'+n+'" type="number" step="0.10" value="'+bets[i].auto.toFixed(2)+'" onchange="syncAuto('+i+')"><b>x</b></div>'+
+'<p class="betStatus" id="status'+n+'"></p>';
+});
+updateButtons();
+}
+function showTab(i,auto){
+let n=i+1;
+document.getElementById('tabBet'+n).classList.toggle('active',!auto);
+document.getElementById('tabAuto'+n).classList.toggle('active',auto);
+document.getElementById('autoArea'+n).classList.toggle('show',auto);
+}
+function syncAmount(i){
+bets[i].amount=Number(document.getElementById('amount'+(i+1)).value)||0;
+updateButtons();
+}
+function setAmount(i,v){
+if(bets[i].placed)return;
+bets[i].amount=v;
+document.getElementById('amount'+(i+1)).value=v;
+updateButtons();
+}
+function changeAmount(i,d){
+if(bets[i].placed)return;
+bets[i].amount=Math.max(10,(Number(bets[i].amount)||0)+d);
+document.getElementById('amount'+(i+1)).value=bets[i].amount;
+updateButtons();
+}
+function syncAuto(i){
+bets[i].autoOn=document.getElementById('autoToggle'+(i+1)).checked;
+bets[i].auto=Number(document.getElementById('autoInput'+(i+1)).value)||0;
+}
+function updateButtons(){
+bets.forEach(function(b,i){
+let btn=document.getElementById('bigBtn'+(i+1));
+if(!btn)return;
+btn.className='bigBet';
+if(phase==='waiting'){
+if(b.placed){btn.classList.add('cancel');btn.innerHTML='Cancel<br><small>Waiting...</small>';}
+else btn.innerHTML='Bet<br><small>'+fmt(b.amount)+' KES</small>';
+}else{
+if(b.placed&&!b.cashed){btn.classList.add('cash');btn.innerHTML='Cash Out<br><small>'+fmt(b.amount*m)+' KES</small>';}
+else if(b.placed&&b.cashed){btn.classList.add('done');btn.innerHTML='✅ Cashed<br><small>'+fmt(b.win||0)+' KES</small>';}
+else{btn.innerHTML='Bet<br><small>'+fmt(b.amount)+' KES</small>';btn.disabled=true;return;}
+}
+btn.disabled=false;
+});
+}
+function bigBtnClick(i){
+initAudio();
+let b=bets[i];
+if(phase==='waiting'){
+if(b.placed){
+b.placed=false;bal+=b.amount;saveBal();
+setStatus(i,'Bet imecancel-iwa, pesa imerudi','#aaa');
+}else{
+syncAmount(i);syncAuto(i);
+if(b.amount<10){alert('Bet ya chini ni 10 KES');return;}
+if(b.amount>bal){alert('Balance haitoshi');return;}
+if(b.autoOn&&b.auto<1.10){alert('Auto iwe 1.10x au zaidi');return;}
+bal-=b.amount;b.placed=true;b.cashed=false;b.win=0;saveBal();
+setStatus(i,'✅ Bet imewekwa: '+fmt(b.amount)+' KES','#00ff88');
+}
+updateButtons();
+}else if(phase==='flying'&&b.placed&&!b.cashed){
+cashOut(i,false,m);
+}
+}
+function setStatus(i,text,color){
+let st=document.getElementById('status'+(i+1));
+st.innerText=text;st.style.color=color;
 }
 function showGame(){
 document.getElementById('authBox').classList.add('hidden');
 document.getElementById('gameBox').classList.remove('hidden');
 document.getElementById('userName').innerText=user;
 bal=Number(localStorage.getItem('aviator_bal_'+user))||1000;
-saveBal();
+saveBal();buildPanels();startWaiting();
 }
 document.getElementById('btnLogin').onclick=function(){
 let n=document.getElementById('nameInput').value.trim();
@@ -197,9 +255,6 @@ localStorage.removeItem('aviator_user');location.reload();
 if(user)showGame();else saveBal();
 
 function hideBox(id){document.getElementById(id).classList.add('hidden');}
-function setDeposit(v){document.getElementById('depositInput').value=v;}
-function setWithdraw(v){document.getElementById('withdrawInput').value=v;}
-function setBet(n,v){document.getElementById('bet'+n+'Input').value=v;}
 document.getElementById('btnDeposit').onclick=function(){
 hideBox('withdrawBox');document.getElementById('depositBox').classList.toggle('hidden');
 };
@@ -209,18 +264,16 @@ hideBox('depositBox');saveBal();document.getElementById('withdrawBox').classList
 document.getElementById('btnConfirmDeposit').onclick=function(){
 let amount=Number(document.getElementById('depositInput').value);
 let phone=document.getElementById('phoneInput').value.trim();
-if(phone.length<9){alert('Weka namba sahihi');return;}
-if(amount<=0){alert('Weka kiasi sahihi');return;}
+if(phone.length<9||amount<=0){alert('Jaza namba na kiasi sahihi');return;}
 bal+=amount;saveBal();
-document.getElementById('depositMsg').innerText='✅ Deposit ya $'+amount+' imeingia! Balance: $'+bal;
+document.getElementById('depositMsg').innerText='✅ Deposit ya '+fmt(amount)+' KES imeingia!';
 };
 document.getElementById('btnConfirmWithdraw').onclick=function(){
 let amount=Number(document.getElementById('withdrawInput').value);
 let phone=document.getElementById('withdrawPhone').value.trim();
-if(phone.length<9){alert('Weka namba sahihi');return;}
-if(amount<=0||amount>bal){alert('Kiasi si sahihi au balance haitoshi');return;}
+if(phone.length<9||amount<=0||amount>bal){alert('Jaza sahihi au balance haitoshi');return;}
 bal-=amount;saveBal();
-document.getElementById('withdrawMsg').innerText='✅ Withdraw ya $'+amount+' imetumwa kwa '+phone+'! Balance: $'+bal;
+document.getElementById('withdrawMsg').innerText='✅ Withdraw ya '+fmt(amount)+' KES imetumwa kwa '+phone;
 };
 
 function initAudio(){
@@ -230,7 +283,7 @@ if(audioCtx.state==='suspended')audioCtx.resume();
 function startEngine(){
 initAudio();stopEngine();
 engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();
-engineOsc.type='sawtooth';engineOsc.frequency.value=70;engineGain.gain.value=0.04;
+engineOsc.type='sawtooth';engineOsc.frequency.value=70;engineGain.gain.value=0.035;
 engineOsc.connect(engineGain);engineGain.connect(audioCtx.destination);engineOsc.start();
 }
 function stopEngine(){if(engineOsc){try{engineOsc.stop();}catch(e){}engineOsc=null;}}
@@ -239,7 +292,7 @@ initAudio();
 [880,1174,1568].forEach(function(f,i){
 let o=audioCtx.createOscillator(),g=audioCtx.createGain();
 o.type='sine';o.frequency.value=f;
-g.gain.setValueAtTime(0.15,audioCtx.currentTime+i*0.12);
+g.gain.setValueAtTime(0.13,audioCtx.currentTime+i*0.12);
 g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+i*0.12+0.35);
 o.connect(g);g.connect(audioCtx.destination);
 o.start(audioCtx.currentTime+i*0.12);o.stop(audioCtx.currentTime+i*0.12+0.4);
@@ -251,7 +304,7 @@ let buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*0.6,audioCtx.sampleRate);
 let data=buffer.getChannelData(0);
 for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
 let src=audioCtx.createBufferSource(),g=audioCtx.createGain();
-src.buffer=buffer;g.gain.value=0.35;
+src.buffer=buffer;g.gain.value=0.3;
 src.connect(g);g.connect(audioCtx.destination);src.start();
 }
 function addHistory(x){
@@ -265,112 +318,96 @@ c.innerText=v.toFixed(2)+'x';h.appendChild(c);
 }
 function makePlayers(){
 let shuffled=names.slice().sort(function(){return Math.random()-0.5;});
-players=shuffled.slice(0,8).map(function(n){
-return{name:n,bet:[50,100,100,200,500,1000][Math.floor(Math.random()*6)],target:1.1+Math.random()*Math.random()*6,done:false};
-});
-document.getElementById('pcount').innerText='('+(players.length+1)+')';
+players=shuffled.slice(0,10).map(function(n){
+return{name:n,bet:[20,50,100,200,500,1000,2119.83][Math.floor(Math.random()*7)],target:1.1+Math.random()*Math.random()*6,done:false};
+}).sort(function(a,b){return b.bet-a.bet;});
+document.getElementById('pcount').innerText=(1000+Math.floor(Math.random()*500));
 renderPlayers(false);
 }
 function renderPlayers(ended){
 let list=document.getElementById('plist');list.innerHTML='';
 players.forEach(function(p){
-let row=document.createElement('div');let status='Anaruka...';
-if(p.done){status='✅ '+p.target.toFixed(2)+'x  $'+Math.floor(p.bet*p.target);row.className='row won';}
-else if(ended){status='💥 -$'+p.bet;row.className='row lost';}
+let row=document.createElement('div');let status='-';
+if(p.done){status=p.target.toFixed(2)+'x  '+fmt(p.bet*p.target);row.className='row won';}
+else if(ended){status='💥 0.00';row.className='row lost';}
 else row.className='row';
-row.innerHTML='<span>👤 '+p.name+'</span><span>$'+p.bet+'</span><span class="st">'+status+'</span>';
+row.innerHTML='<span>👤 '+p.name+'</span><span>'+fmt(p.bet)+'</span><span class="st">'+status+'</span>';
 list.appendChild(row);
 });
 }
-function cashOut(i,isAuto,atMult){
-let b=bets[i];
-if(!playing||!b||b.cashed)return;
-b.cashed=true;
-let useM=atMult||m;
-let win=Math.floor(b.amount*useM);
-bal+=win;saveBal();playWin();
-document.getElementById('btnCash'+(i+1)).disabled=true;
-document.getElementById('btnCash'+(i+1)).innerText='✅ CASHED OUT';
-let st=document.getElementById('status'+(i+1));
-st.innerText=(isAuto?'🤖 AUTO ':'🎉 ')+'Bet '+(i+1)+': '+useM.toFixed(2)+'x = $'+win;
-st.style.color='#00ff88';
-if(bets.every(function(x){return !x||x.cashed;}))endRound(true);
-}
-function endRound(allCashed){
-if(!playing)return;
-playing=false;clearInterval(timer);stopEngine();
-addHistory(crashPoint);
-players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
-renderPlayers(true);
-btnStart.disabled=false;
-document.getElementById('btnCash1').disabled=true;
-document.getElementById('btnCash2').disabled=true;
-if(allCashed){
-mult.className='win';
-msg.innerText='🎉 Bet zote zimetoka! Ingecrash '+crashPoint.toFixed(2)+'x';
-}else{
-playCrash();
-if(navigator.vibrate)navigator.vibrate(300);
-mult.innerText=crashPoint.toFixed(2)+'x';mult.className='lose';
-plane.innerText='💥';msg.innerText='💥 Imecrash kwa '+crashPoint.toFixed(2)+'x!';
+function startWaiting(){
+phase='waiting';count=5;m=1;
 bets.forEach(function(b,i){
-if(b&&!b.cashed){
-let st=document.getElementById('status'+(i+1));
-st.innerText='💥 Bet '+(i+1)+' imepotea: -$'+b.amount;st.style.color='#e11d2e';
-document.getElementById('btnCash'+(i+1)).innerText='💥 LOST';
-}
+b.placed=false;b.cashed=false;b.win=0;
+if(document.getElementById('status'+(i+1)))setStatus(i,'','#aaa');
 });
-setTimeout(function(){plane.innerText='✈️';plane.style.transform='';},1500);
+plane.innerText='✈️';plane.style.transform='';
+mult.className='';mult.style.fontSize='34px';
+updateButtons();
+clearInterval(countTimer);
+function tick(){
+mult.innerText='Round inaanza: '+count;
+document.getElementById('countBar').style.width=(count/5*100)+'%';
+msg.innerText='Weka bet zako sasa...';
+if(count<=0){clearInterval(countTimer);startFlight();return;}
+count--;
 }
+tick();countTimer=setInterval(tick,1000);
 }
-btnStart.onclick=function(){
-let amount1=Number(document.getElementById('bet1Input').value);
-let use2=document.getElementById('bet2Toggle').checked;
-let amount2=use2?Number(document.getElementById('bet2Input').value):0;
-if(amount1<=0||(use2&&amount2<=0)){alert('Bet si sahihi');return;}
-if(amount1+amount2>bal){alert('Balance haitoshi kwa bet zote');return;}
-let auto1=document.getElementById('auto1Toggle').checked?Number(document.getElementById('auto1Input').value):0;
-let auto2=(use2&&document.getElementById('auto2Toggle').checked)?Number(document.getElementById('auto2Input').value):0;
-if((auto1&&auto1<1.10)||(auto2&&auto2<1.10)){alert('Auto iwe 1.10x au zaidi');return;}
-bets=[
-{amount:amount1,auto:auto1,cashed:false},
-use2?{amount:amount2,auto:auto2,cashed:false}:null
-];
-bal-=amount1+amount2;saveBal();
-m=1;crashPoint=1+Math.random()*Math.random()*10;playing=true;
-btnStart.disabled=true;mult.className='';plane.innerText='✈️';
-[1,2].forEach(function(n){
-let btn=document.getElementById('btnCash'+n);
-let st=document.getElementById('status'+n);
-if(bets[n-1]){btn.disabled=false;st.innerText='✈️ Inaruka...';st.style.color='#aaa';}
-else{btn.disabled=true;btn.innerText='BET 2 IMEZIMWA';st.innerText='';}
-});
-msg.innerText='✈️ Ndege inaruka! Cash out kila bet kivyake!';
-makePlayers();startEngine();
-timer=setInterval(function(){
+function startFlight(){
+phase='flying';m=1;
+crashPoint=1+Math.random()*Math.random()*10;
+mult.style.fontSize='52px';mult.className='';
+document.getElementById('countBar').style.width='0%';
+msg.innerText='✈️ Inaruka! Cash out kabla haija-crash!';
+makePlayers();
+if(bets.some(function(b){return b.placed;}))startEngine();
+updateButtons();
+clearInterval(flyTimer);
+flyTimer=setInterval(function(){
 m+=0.01*m;
 mult.innerText=m.toFixed(2)+'x';
 if(engineOsc)engineOsc.frequency.value=70+m*35;
-bets.forEach(function(b,i){
-if(b&&!b.cashed){
-document.getElementById('btnCash'+(i+1)).innerText='CASH OUT '+(i+1)+'  $'+Math.floor(b.amount*m);
-}
-});
 let changed=false;
 players.forEach(function(p){
 if(!p.done&&m>=p.target&&p.target<crashPoint){p.done=true;changed=true;}
 });
 if(changed)renderPlayers(false);
-let x=Math.min((m-1)*70,340),y=Math.min((m-1)*45,190);
+let x=Math.min((m-1)*70,340),y=Math.min((m-1)*40,170);
 plane.style.transform='translate('+x+'px,-'+y+'px) rotate(-12deg)';
 bets.forEach(function(b,i){
-if(b&&!b.cashed&&b.auto&&m>=b.auto&&b.auto<crashPoint)cashOut(i,true,b.auto);
+if(b.placed&&!b.cashed&&b.autoOn&&m>=b.auto&&b.auto<crashPoint)cashOut(i,true,b.auto);
 });
-if(playing&&m>=crashPoint)endRound(false);
+updateButtons();
+if(m>=crashPoint)endFlight();
 },100);
-};
-document.getElementById('btnCash1').onclick=function(){cashOut(0,false);};
-document.getElementById('btnCash2').onclick=function(){cashOut(1,false);};
+}
+function cashOut(i,isAuto,atMult){
+let b=bets[i];
+if(phase!=='flying'||!b.placed||b.cashed)return;
+b.cashed=true;b.win=Math.floor(b.amount*atMult*100)/100;
+bal+=b.win;saveBal();playWin();
+setStatus(i,(isAuto?'🤖 AUTO ':'🎉 ')+atMult.toFixed(2)+'x = '+fmt(b.win)+' KES','#00ff88');
+updateButtons();
+}
+function endFlight(){
+phase='ended';clearInterval(flyTimer);stopEngine();
+addHistory(crashPoint);
+players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
+renderPlayers(true);
+mult.innerText=crashPoint.toFixed(2)+'x';mult.className='lose';
+plane.innerText='💥';
+msg.innerText='💥 FLEW AWAY! Imecrash '+crashPoint.toFixed(2)+'x';
+let hadBet=bets.some(function(b){return b.placed;});
+bets.forEach(function(b,i){
+if(b.placed&&!b.cashed)setStatus(i,'💥 Imepotea: -'+fmt(b.amount)+' KES','#e11d2e');
+});
+if(hadBet&&bets.some(function(b){return b.placed&&!b.cashed;})){
+playCrash();if(navigator.vibrate)navigator.vibrate(300);
+}
+updateButtons();
+setTimeout(startWaiting,2500);
+}
 </script>
 </body>
 </html>
