@@ -269,3 +269,13 @@ if(a>bal){alert('Balance haitoshi!');return;}
 bal-=a;saveBal();playWin();
 alert('✅ DEMO Withdraw: '+fmt(a)+' KES\nHakuna pesa halisi imetumwa.');
 };</script>
+<script>var bD=document.createElement('button');
+bD.innerText='💰 Deposit (Demo)';
+bD.style.cssText='width:95%;padding:13px;margin:8px 0;border:none;border-radius:10px;background:#1976d2;color:#fff;font-size:16px;font-weight:bold;';
+document.getElementById('shareRow').parentNode.appendChild(bD);
+bD.onclick=function(){
+var a=parseFloat(prompt('Deposit ngapi? (Demo)'));
+if(!a||a<=0)return;
+bal+=a;saveBal();playWin();
+alert('✅ DEMO Deposit: '+fmt(a)+' KES\nBalance mpya: '+fmt(bal)+' KES');
+};</script>
