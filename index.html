@@ -315,4 +315,28 @@ cx.fillText('✈️',x-10,y+10);
 requestAnimationFrame(drawPlane);
 }
 drawPlane();
-</script>
+</script><script>var st=document.createElement('style');
+st.innerHTML='body{background:repeating-conic-gradient(from 0deg at 50% 65%,#0b1220 0deg 10deg,#16233d 10deg 20deg)!important;}';
+document.head.appendChild(st);
+drawPlane=function(){
+cv.width=innerWidth;cv.height=innerHeight;
+cx.clearRect(0,0,cv.width,cv.height);
+if(curMult>1.01){
+var p=Math.min(0.8,Math.log(curMult)/Math.log(15));
+var x=30+p*(cv.width-70);
+var y=cv.height*0.62-Math.pow(p,1.5)*cv.height*0.38;
+cx.beginPath();
+cx.moveTo(30,cv.height*0.62);
+cx.quadraticCurveTo(x*0.55,cv.height*0.62,x,y);
+cx.lineTo(x,cv.height*0.62);
+cx.closePath();
+cx.fillStyle='rgba(220,38,38,0.55)';cx.fill();
+cx.beginPath();
+cx.moveTo(30,cv.height*0.62);
+cx.quadraticCurveTo(x*0.55,cv.height*0.62,x,y);
+cx.strokeStyle='#ff1a1a';cx.lineWidth=4;cx.stroke();
+cx.font='46px serif';
+cx.fillText('🛩️',x-12,y+8);
+}
+requestAnimationFrame(drawPlane);
+};</script>
