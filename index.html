@@ -279,3 +279,19 @@ if(!a||a<=0)return;
 bal+=a;saveBal();playWin();
 alert('✅ DEMO Deposit: '+fmt(a)+' KES\nBalance mpya: '+fmt(bal)+' KES');
 };</script>
+<script>var sndOn=localStorage.getItem('aviator_snd')!=='off';
+var oldBeep=beep;
+beep=function(f,d){if(sndOn)oldBeep(f,d);};
+var bS=document.createElement('button');
+bS.innerText=sndOn?'🔊 Sauti ON':'🔇 Sauti OFF';
+bS.style.cssText='background:#7c3aed;color:#fff;';
+document.getElementById('shareRow').appendChild(bS);
+bS.onclick=function(){
+sndOn=!sndOn;
+localStorage.setItem('aviator_snd',sndOn?'on':'off');
+bS.innerText=sndOn?'🔊 Sauti ON':'🔇 Sauti OFF';
+if(sndOn)playWin();
+};
+setInterval(function(){
+if(sndOn&&phase==='flying')oldBeep(80+curMult*15,0.18);
+},400);</script>
