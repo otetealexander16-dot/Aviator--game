@@ -398,3 +398,27 @@ e.style.setProperty('text-shadow','0 2px 10px #000','important');
 }
 });
 },50);</script>
+<script>setInterval(function(){
+var crashed=document.body.innerText.indexOf('FLEW AWAY')>-1;
+var cv=null;
+document.querySelectorAll('canvas').forEach(function(c){
+var r=c.getBoundingClientRect();
+if(r.width>300&&r.height>120&&r.height<450)cv=r;
+});
+document.querySelectorAll('*').forEach(function(e){
+if(e.children.length>0)return;
+var t=e.textContent.trim();
+if(!/^\d+\.\d{2}x$/.test(t))return;
+var r=e.getBoundingClientRect();
+var inside=cv&&r.top>=cv.top-5&&r.bottom<=cv.bottom+5;
+if(inside){
+e.style.setProperty('font-size','58px','important');
+e.style.setProperty('font-weight','900','important');
+e.style.setProperty('color',crashed?'#ef4444':'#ffffff','important');
+}else{
+e.style.removeProperty('font-size');
+e.style.removeProperty('color');
+e.style.removeProperty('text-shadow');
+}
+});
+},50);</script>
