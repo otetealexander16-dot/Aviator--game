@@ -257,4 +257,15 @@ if(user)showGame();
 startWaiting();
 </script>
 </body>
-</html>
+</html><script>
+var bW=document.createElement('button');
+bW.innerText='💸 Withdraw (Demo)';
+bW.style.cssText='width:95%;padding:13px;margin:8px 0;border:none;border-radius:10px;background:#00a651;color:#fff;font-size:16px;font-weight:bold;';
+document.getElementById('shareRow').parentNode.appendChild(bW);
+bW.onclick=function(){
+var a=parseFloat(prompt('Withdraw ngapi? Balance: '+fmt(bal)+' KES'));
+if(!a||a<=0)return;
+if(a>bal){alert('Balance haitoshi!');return;}
+bal-=a;saveBal();playWin();
+alert('✅ DEMO Withdraw: '+fmt(a)+' KES\nHakuna pesa halisi imetumwa.');
+};</script>
