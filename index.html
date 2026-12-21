@@ -294,4 +294,25 @@ if(sndOn)playWin();
 };
 setInterval(function(){
 if(sndOn&&phase==='flying')oldBeep(80+curMult*15,0.18);
-},400);</script>
+},400);</script><script>var cv=document.createElement('canvas');
+cv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;';
+document.body.appendChild(cv);
+var cx=cv.getContext('2d');
+function drawPlane(){
+cv.width=innerWidth;cv.height=innerHeight;
+cx.clearRect(0,0,cv.width,cv.height);
+if(phase==='flying'){
+var p=Math.min(0.85,Math.log(curMult)/Math.log(20));
+var x=40+p*(cv.width-90);
+var y=cv.height*0.78-Math.pow(p,1.6)*cv.height*0.55;
+cx.beginPath();
+cx.moveTo(40,cv.height*0.78);
+cx.quadraticCurveTo(x*0.6,cv.height*0.78,x,y);
+cx.strokeStyle='#ef4444';cx.lineWidth=4;cx.stroke();
+cx.font='42px serif';
+cx.fillText('✈️',x-10,y+10);
+}
+requestAnimationFrame(drawPlane);
+}
+drawPlane();
+</script>
