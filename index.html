@@ -422,3 +422,19 @@ e.style.removeProperty('text-shadow');
 }
 });
 },50);</script>
+<script>var rays=document.createElement('div');
+rays.style.cssText='position:fixed;pointer-events:none;z-index:1;border-radius:18px;border:1px solid #333;background:radial-gradient(circle at 50% 65%,rgba(14,116,233,.55),rgba(0,0,0,0) 55%),repeating-conic-gradient(from -90deg at 50% 115%,#050505 0deg 6deg,#151a22 6deg 12deg);';
+document.body.appendChild(rays);
+setInterval(function(){
+document.querySelectorAll('canvas').forEach(function(c){
+var r=c.getBoundingClientRect();
+if(r.width>300&&r.height>120&&r.height<450){
+rays.style.left=r.left+'px';
+rays.style.top=r.top+'px';
+rays.style.width=r.width+'px';
+rays.style.height=r.height+'px';
+c.style.position='relative';
+c.style.zIndex='2';
+}
+});
+},300);</script>
