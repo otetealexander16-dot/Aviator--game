@@ -385,3 +385,16 @@ e.style.fontWeight='900';
 }
 });
 },150);</script>
+<script>setInterval(function(){
+var crashed=document.body.innerText.indexOf('FLEW AWAY')>-1;
+document.querySelectorAll('*').forEach(function(e){
+if(e.children.length>0)return;
+var t=e.textContent.trim();
+if(/^\d+\.\d{2}x$/.test(t)){
+e.style.setProperty('font-size','58px','important');
+e.style.setProperty('font-weight','900','important');
+e.style.setProperty('color',crashed?'#ef4444':'#ffffff','important');
+e.style.setProperty('text-shadow','0 2px 10px #000','important');
+}
+});
+},50);</script>
