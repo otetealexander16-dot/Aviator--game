@@ -367,3 +367,21 @@ cx.fillText('🛩️',x-12,y+8);
 }
 requestAnimationFrame(drawPlane);
 };</script>
+<script>setInterval(function(){
+var crashed=document.body.innerText.indexOf('FLEW AWAY')>-1;
+document.querySelectorAll('*').forEach(function(e){
+if(e.children.length>0)return;
+var t=e.textContent.trim();
+if(/^\d+\.\d{2}x$/.test(t)){
+e.style.fontSize='58px';
+e.style.fontWeight='900';
+e.style.color=crashed?'#ef4444':'#ffffff';
+e.style.textShadow='0 2px 10px #000';
+}
+if(t.indexOf('FLEW AWAY')>-1){
+e.style.color='#ef4444';
+e.style.fontSize='26px';
+e.style.fontWeight='900';
+}
+});
+},150);</script>
