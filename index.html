@@ -340,3 +340,30 @@ cx.fillText('🛩️',x-12,y+8);
 }
 requestAnimationFrame(drawPlane);
 };</script>
+<script>document.querySelectorAll('*').forEach(function(e){
+if(e.children.length===0&&e.textContent.trim()==='✈️')e.style.display='none';
+});
+drawPlane=function(){
+cv.width=innerWidth;cv.height=innerHeight;
+cx.clearRect(0,0,cv.width,cv.height);
+if(curMult>1.01){
+var baseY=cv.height*0.705;
+var topY=cv.height*0.545;
+var p=Math.min(0.82,Math.log(curMult)/Math.log(15));
+var x=35+p*(cv.width-90);
+var y=baseY-Math.pow(p,1.5)*(baseY-topY);
+cx.beginPath();
+cx.moveTo(35,baseY);
+cx.quadraticCurveTo(x*0.55,baseY,x,y);
+cx.lineTo(x,baseY);
+cx.closePath();
+cx.fillStyle='rgba(220,38,38,0.5)';cx.fill();
+cx.beginPath();
+cx.moveTo(35,baseY);
+cx.quadraticCurveTo(x*0.55,baseY,x,y);
+cx.strokeStyle='#ff1a1a';cx.lineWidth=4;cx.stroke();
+cx.font='40px serif';
+cx.fillText('🛩️',x-12,y+8);
+}
+requestAnimationFrame(drawPlane);
+};</script>
