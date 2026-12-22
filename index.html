@@ -10,15 +10,15 @@
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#0b1226;color:#fff}
 .hidden{display:none!important}
-.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0e1733;position:sticky;top:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0e1733;position:sticky;top:0;z-index:5}
 .logo{font-size:26px;font-weight:900;font-style:italic}
 .logo span{color:#ff7a00}
 .btn{border:0;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
 .orange{background:linear-gradient(90deg,#ff5e00,#ff9500);color:#fff}
+.green{background:#16a34a;color:#fff}
 .dark{background:#1b2748;color:#fff}
 .wrap{max-width:480px;margin:auto;padding:18px 16px 40px}
-h1{font-size:28px;margin:18px 0 6px}
-.sub{color:#aeb8d6;margin-bottom:22px}
+.sub{color:#aeb8d6}
 label{display:block;margin:16px 0 7px;font-weight:700}
 input{width:100%;padding:15px;border-radius:8px;border:1px solid #2a3864;background:#131e3d;color:#fff;font-size:16px}
 .big{width:100%;padding:16px;font-size:17px;margin-top:22px}
@@ -30,12 +30,17 @@ input{width:100%;padding:15px;border-radius:8px;border:1px solid #2a3864;backgro
 .card .icon{font-size:44px}
 .card b{display:block;margin-top:8px}
 .balance{background:#141f42;padding:10px 14px;border-radius:20px;font-weight:800;color:#ffc400}
-canvas{width:100%;height:300px;background:#0e1733;border-radius:16px;margin-top:14px}
-.mult{text-align:center;font-size:46px;font-weight:900;margin:12px 0}
+#history{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+.chip{background:#1b2748;color:#7dd3fc;padding:5px 10px;border-radius:14px;font-size:13px;font-weight:800;white-space:nowrap}
+.chip.hot{color:#e879f9}
+canvas{width:100%;height:280px;background:#0e1733;border-radius:16px}
+.mult{text-align:center;font-size:46px;font-weight:900;margin:10px 0}
 .row{display:flex;gap:10px}
-.row input{flex:1}
-.row button{flex:1}
+.row input,.row button{flex:1}
 #msg{text-align:center;color:#ffc400;min-height:22px;font-weight:700}
+.player{display:flex;justify-content:space-between;background:#141f42;padding:10px 12px;border-radius:10px;margin-top:7px;font-size:14px}
+.player .won{color:#4ade80;font-weight:800}
+.player .lost{color:#f87171}
 </style>
 </head>
 <body>
@@ -43,19 +48,16 @@ canvas{width:100%;height:300px;background:#0e1733;border-radius:16px;margin-top:
 <div id="loginPage">
   <div class="top"><div class="logo">Avi<span>ator</span></div><button class="btn dark">EN</button></div>
   <div class="wrap">
-    <h1>Welcome back</h1>
-    <div class="sub">Login to continue playing</div>
-    <label>Mobile Number</label>
-    <input id="phone" type="tel" placeholder="07XX XXX XXX">
-    <label>Password</label>
-    <input id="pass" type="password" placeholder="Password">
-    <button class="btn orange big" onclick="login()">Login</button>
-    <div class="link" onclick="login()">New here? Register</div>
+    <h1>Welcome back</h1><div class="sub">Login to continue playing</div>
+    <label>Mobile Number</label><input type="tel" placeholder="07XX XXX XXX">
+    <label>Password</label><input type="password" placeholder="Password">
+    <button class="btn orange big" onclick="show('lobbyPage')">Login</button>
+    <div class="link" onclick="show('lobbyPage')">New here? Register</div>
   </div>
 </div>
 
 <div id="lobbyPage" class="hidden">
-  <div class="top"><div class="logo">Avi<span>ator</span></div><div class="balance">🪙 <span id="bal1">1000</span></div></div>
+  <div class="top"><div class="logo">Avi<span>ator</span></div><div class="balance">🪙 <span class="bal">1000</span></div></div>
   <div class="wrap">
     <div class="hero"><b>AVIATOR</b><p>Fly high. Cash out before it crashes.</p>
     <button class="btn dark" onclick="openGame()">Play Now</button></div>
@@ -70,9 +72,10 @@ canvas{width:100%;height:300px;background:#0e1733;border-radius:16px;margin-top:
 </div>
 
 <div id="gamePage" class="hidden">
-  <div class="top"><button class="btn dark" onclick="backLobby()">← Lobby</button><div class="balance">🪙 <span id="bal2">1000</span></div></div>
+  <div class="top"><button class="btn dark" onclick="backLobby()">← Lobby</button><div class="balance">🪙 <span class="bal">1000</span></div></div>
   <div class="wrap">
-    <canvas id="cv" width="440" height="300"></canvas>
+    <div id="history"></div>
+    <canvas id="cv" width="440" height="280"></canvas>
     <div class="mult" id="mult">1.00x</div>
     <div id="msg">Weka bet yako</div>
     <label>Bet Amount</label>
@@ -80,47 +83,80 @@ canvas{width:100%;height:300px;background:#0e1733;border-radius:16px;margin-top:
       <input id="bet" type="number" value="10" min="1">
       <button id="action" class="btn orange" onclick="action()">BET</button>
     </div>
+    <h3>Players</h3>
+    <div id="players"></div>
   </div>
 </div>
 
 <script>
-let balance=1000, playing=false, mult=1, crash=0, timer=null, stake=0;
+let balance=1000,state='idle',mult=1,crash=0,timer=null,stake=0,players=[];
 const $=id=>document.getElementById(id);
+const names=['2547***21','2547***88','2541***05','2547***63','2547***47','2541***92'];
 function show(id){['loginPage','lobbyPage','gamePage'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden');updateBal();}
-function updateBal(){$('bal1').textContent=balance;$('bal2').textContent=balance;}
-function login(){show('lobbyPage');}
-function openGame(){show('gamePage');draw(0);}
-function backLobby(){if(!playing)show('lobbyPage');}
+function updateBal(){document.querySelectorAll('.bal').forEach(e=>e.textContent=balance);}
+function openGame(){show('gamePage');draw(0);makePlayers();}
+function backLobby(){if(state==='idle')show('lobbyPage');}
+function beep(f,d){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.08;o.start();o.stop(a.currentTime+d);}catch(e){}}
 function draw(p){
-  const c=$('cv'),x=c.getContext('2d');x.clearRect(0,0,440,300);
-  x.strokeStyle='#ff3b30';x.lineWidth=4;x.beginPath();x.moveTo(20,280);
-  x.quadraticCurveTo(180,280,20+p*360,280-p*220);x.stroke();
-  x.font='44px Arial';x.fillText('✈️',p*360,290-p*220);
+  const c=$('cv'),x=c.getContext('2d');x.clearRect(0,0,440,280);
+  x.strokeStyle='#26335f';for(let i=0;i<6;i++){x.beginPath();x.moveTo(0,i*56);x.lineTo(440,i*56);x.stroke();}
+  x.strokeStyle='#ff3b30';x.lineWidth=4;x.beginPath();x.moveTo(20,260);
+  x.quadraticCurveTo(180,260,20+p*350,260-p*200);x.stroke();
+  x.font='42px Arial';x.fillText('✈️',p*350,270-p*200);
+}
+function makePlayers(){
+  players=names.map(n=>({name:n,bet:[10,20,50,100,200][Math.floor(Math.random()*5)],out:1+Math.random()*3,status:'waiting'}));
+  renderPlayers();
+}
+function renderPlayers(){
+  $('players').innerHTML=players.map(p=>{
+    let right=p.status==='won'?'<span class="won">+'+Math.floor(p.bet*p.out)+' @ '+p.out.toFixed(2)+'x</span>'
+      :p.status==='lost'?'<span class="lost">lost</span>':'🪙 '+p.bet;
+    return '<div class="player"><span>'+p.name+'</span><span>'+right+'</span></div>';
+  }).join('');
+}
+function addHistory(v){
+  const s=document.createElement('span');s.className='chip'+(v>=2?' hot':'');
+  s.textContent=v.toFixed(2)+'x';$('history').prepend(s);
 }
 function action(){
-  if(!playing){
+  if(state==='idle'){
     stake=Number($('bet').value);
     if(stake<1||stake>balance){$('msg').textContent='Balance haitoshi';return;}
-    balance-=stake;updateBal();playing=true;mult=1;
-    crash=Math.max(1.01,0.97/(Math.random()||0.01));
-    if(crash>20)crash=20;
-    $('action').textContent='CASH OUT';$('msg').textContent='Inaruka...';
-    timer=setInterval(()=>{
-      mult*=1.03;$('mult').textContent=mult.toFixed(2)+'x';
-      draw(Math.min(1,Math.log(mult)/3));
-      if(mult>=crash){
-        clearInterval(timer);playing=false;
-        $('mult').textContent='💥 '+crash.toFixed(2)+'x';
-        $('msg').textContent='Imecrash. Umepoteza '+stake;
-        $('action').textContent='BET';
-      }
-    },100);
-  }else{
-    clearInterval(timer);playing=false;
-    const win=Math.floor(stake*mult);balance+=win;updateBal();
-    $('msg').textContent='Umeshinda 🪙 '+win;
-    $('action').textContent='BET';
+    balance-=stake;updateBal();state='waiting';makePlayers();
+    $('action').disabled=true;let count=3;
+    $('msg').textContent='Inaanza kwa '+count+'...';beep(600,.12);
+    const cd=setInterval(()=>{
+      count--;
+      if(count>0){$('msg').textContent='Inaanza kwa '+count+'...';beep(600,.12);}
+      else{clearInterval(cd);startFlight();}
+    },700);
+  }else if(state==='flying'){
+    state='cashed';const win=Math.floor(stake*mult);balance+=win;updateBal();beep(990,.2);
+    $('msg').textContent='Umeshinda 🪙 '+win+' @ '+mult.toFixed(2)+'x';
+    $('action').textContent='BET';$('action').className='btn orange';
   }
+}
+function startFlight(){
+  state='flying';mult=1;crash=Math.max(1.01,0.97/(Math.random()||0.01));if(crash>25)crash=25;
+  $('action').disabled=false;$('action').textContent='CASH OUT';$('action').className='btn green';
+  $('msg').textContent='Inaruka...';beep(880,.15);
+  timer=setInterval(()=>{
+    mult*=1.03;$('mult').textContent=mult.toFixed(2)+'x';
+    draw(Math.min(1,Math.log(mult)/3));
+    if(state==='flying')$('action').textContent='CASH OUT 🪙 '+Math.floor(stake*mult);
+    players.forEach(p=>{if(p.status==='waiting'&&mult>=p.out&&p.out<crash)p.status='won';});
+    renderPlayers();
+    if(mult>=crash){
+      clearInterval(timer);
+      players.forEach(p=>{if(p.status==='waiting')p.status='lost';});renderPlayers();
+      addHistory(crash);beep(140,.45);
+      $('mult').textContent='💥 '+crash.toFixed(2)+'x';
+      if(state==='flying')$('msg').textContent='Imecrash. Umepoteza '+stake;
+      state='idle';$('action').disabled=false;
+      $('action').textContent='BET';$('action').className='btn orange';
+    }
+  },100);
 }
 </script>
 </body>
