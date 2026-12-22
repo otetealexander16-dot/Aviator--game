@@ -1,440 +1,127 @@
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aviator Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviator</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1226">
 <style>
-body{margin:0;font-family:Arial;background:#0f172a;color:#fff;text-align:center}
-.box{max-width:480px;margin:auto;padding:12px}
-.card{background:#1e293b;border-radius:14px;padding:14px;margin:10px 0}
-input{width:90%;padding:12px;border-radius:8px;border:none;font-size:16px;margin:6px 0}
-button{cursor:pointer}
-.bigbtn{width:95%;padding:14px;border:none;border-radius:10px;background:#e11d2e;color:#fff;font-size:18px;font-weight:bold}
-#shareRow{display:flex;gap:8px}
-#shareRow button{flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold;color:#fff}
-#btnShare{background:#25D366}
-#btnCopy{background:#334155}
-#histRow{display:flex;gap:6px;overflow-x:auto;padding:6px}
-.hist{background:#334155;padding:4px 10px;border-radius:20px;font-size:13px}
-#sky{background:linear-gradient(#020617,#1e3a8a);border-radius:14px;padding:20px;min-height:170px;position:relative;overflow:hidden}
-#plane{font-size:54px;transition:all .2s}
-#mult{font-size:48px;font-weight:bold}
-#mult.win{color:#00ff88}
-#mult.lose{color:#e11d2e}
-.panel{background:#1e293b;border-radius:14px;padding:12px;margin:10px 0}
-.betbtn{width:95%;padding:14px;border:none;border-radius:10px;font-size:17px;font-weight:bold;color:#fff;background:#16a34a}
-.cashbtn{background:#f59e0b;color:#000}
-.waitbtn{background:#475569}
-.status{min-height:20px;font-weight:bold}
-.row{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid #334155;font-size:14px}
-.small{font-size:13px;color:#cbd5e1}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0b1226;color:#fff}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0e1733;position:sticky;top:0}
+.logo{font-size:26px;font-weight:900;font-style:italic}
+.logo span{color:#ff7a00}
+.btn{border:0;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
+.orange{background:linear-gradient(90deg,#ff5e00,#ff9500);color:#fff}
+.dark{background:#1b2748;color:#fff}
+.wrap{max-width:480px;margin:auto;padding:18px 16px 40px}
+h1{font-size:28px;margin:18px 0 6px}
+.sub{color:#aeb8d6;margin-bottom:22px}
+label{display:block;margin:16px 0 7px;font-weight:700}
+input{width:100%;padding:15px;border-radius:8px;border:1px solid #2a3864;background:#131e3d;color:#fff;font-size:16px}
+.big{width:100%;padding:16px;font-size:17px;margin-top:22px}
+.link{color:#ffc400;text-align:center;margin-top:16px;cursor:pointer}
+.hero{background:linear-gradient(135deg,#ff5e00,#7b1fa2);border-radius:16px;padding:22px;margin:16px 0}
+.hero b{font-size:30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#141f42;border-radius:14px;padding:18px;text-align:center;cursor:pointer}
+.card .icon{font-size:44px}
+.card b{display:block;margin-top:8px}
+.balance{background:#141f42;padding:10px 14px;border-radius:20px;font-weight:800;color:#ffc400}
+canvas{width:100%;height:300px;background:#0e1733;border-radius:16px;margin-top:14px}
+.mult{text-align:center;font-size:46px;font-weight:900;margin:12px 0}
+.row{display:flex;gap:10px}
+.row input{flex:1}
+.row button{flex:1}
+#msg{text-align:center;color:#ffc400;min-height:22px;font-weight:700}
 </style>
 </head>
 <body>
-<div class="box">
-<h1>✈️ AVIATOR</h1>
-<div id="authBox" class="card">
-<h3>Karibu!</h3>
-<input id="username" placeholder="Weka jina lako">
-<button id="btnLogin" class="bigbtn">LOGIN / ANZA</button>
-<p class="small">Balance ya kuanza: 1,000 KES</p>
+
+<div id="loginPage">
+  <div class="top"><div class="logo">Avi<span>ator</span></div><button class="btn dark">EN</button></div>
+  <div class="wrap">
+    <h1>Welcome back</h1>
+    <div class="sub">Login to continue playing</div>
+    <label>Mobile Number</label>
+    <input id="phone" type="tel" placeholder="07XX XXX XXX">
+    <label>Password</label>
+    <input id="pass" type="password" placeholder="Password">
+    <button class="btn orange big" onclick="login()">Login</button>
+    <div class="link" onclick="login()">New here? Register</div>
+  </div>
 </div>
-<div id="gameBox" style="display:none">
-<div class="card">
-<div id="userLabel"></div>
-<h2 id="balLabel"></h2>
-<div id="shareRow">
-<button id="btnShare">📲 Share WhatsApp</button>
-<button id="btnCopy">🔗 Copy Link</button>
+
+<div id="lobbyPage" class="hidden">
+  <div class="top"><div class="logo">Avi<span>ator</span></div><div class="balance">🪙 <span id="bal1">1000</span></div></div>
+  <div class="wrap">
+    <div class="hero"><b>AVIATOR</b><p>Fly high. Cash out before it crashes.</p>
+    <button class="btn dark" onclick="openGame()">Play Now</button></div>
+    <h2>Lobby</h2>
+    <div class="grid">
+      <div class="card" onclick="openGame()"><div class="icon">✈️</div><b>Aviator</b></div>
+      <div class="card" onclick="alert('Coming soon')"><div class="icon">🎰</div><b>Slots</b></div>
+      <div class="card" onclick="alert('Coming soon')"><div class="icon">⚽</div><b>Sports</b></div>
+      <div class="card" onclick="alert('Coming soon')"><div class="icon">🎲</div><b>Dice</b></div>
+    </div>
+  </div>
 </div>
+
+<div id="gamePage" class="hidden">
+  <div class="top"><button class="btn dark" onclick="backLobby()">← Lobby</button><div class="balance">🪙 <span id="bal2">1000</span></div></div>
+  <div class="wrap">
+    <canvas id="cv" width="440" height="300"></canvas>
+    <div class="mult" id="mult">1.00x</div>
+    <div id="msg">Weka bet yako</div>
+    <label>Bet Amount</label>
+    <div class="row">
+      <input id="bet" type="number" value="10" min="1">
+      <button id="action" class="btn orange" onclick="action()">BET</button>
+    </div>
+  </div>
 </div>
-<div id="histRow"></div>
-<div id="sky">
-<div id="plane">✈️</div>
-<div id="mult">1.00x</div>
-<div id="msg">Subiri...</div>
-</div>
-<div id="panels"></div>
-<div class="card">
-<h3>👥 Wachezaji</h3>
-<div id="players"></div>
-</div>
-<div class="card">
-<h3>🏆 Leaderboard</h3>
-<div id="leaderboard"></div>
-</div>
-<button id="btnLogout" class="bigbtn" style="background:#334155">Logout</button>
-</div>
-</div>
+
 <script>
-var user=localStorage.getItem('aviator_user')||'';
-var bal=parseFloat(localStorage.getItem('aviator_bal')||'1000');
-var phase='waiting',curMult=1,crashPoint=1,flyTimer=null,waitTimer=null;
-var bets=[{placed:false,amount:0,cashed:false,win:0},{placed:false,amount:0,cashed:false,win:0}];
-var players=[],historyArr=JSON.parse(localStorage.getItem('aviator_hist')||'[]');
-var names=['Brian','Faith','Kevin','Mercy','Dennis','Sharon','Peter','Grace','John','Ann'];
-var mult=document.getElementById('mult'),plane=document.getElementById('plane'),msg=document.getElementById('msg');
-function fmt(n){return n.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function saveBal(){localStorage.setItem('aviator_bal',bal);document.getElementById('balLabel').innerText='💰 '+fmt(bal)+' KES';}
-function beep(f,d){try{var c=new(window.AudioContext||window.webkitAudioContext)();var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.stop(c.currentTime+d);}catch(e){}}
-function playWin(){beep(880,0.3);setTimeout(function(){beep(1320,0.3);},150);}
-function playCrash(){beep(160,0.6);}
-function stopEngine(){}
-function getLeaderboard(){return JSON.parse(localStorage.getItem('aviator_lb')||'[]');}
-function addToLeaderboard(name,m,win){
-var lb=getLeaderboard();lb.push({name:name,mult:m,win:win});
-lb.sort(function(a,b){return b.win-a.win;});lb=lb.slice(0,10);
-localStorage.setItem('aviator_lb',JSON.stringify(lb));renderLeaderboard();
+let balance=1000, playing=false, mult=1, crash=0, timer=null, stake=0;
+const $=id=>document.getElementById(id);
+function show(id){['loginPage','lobbyPage','gamePage'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden');updateBal();}
+function updateBal(){$('bal1').textContent=balance;$('bal2').textContent=balance;}
+function login(){show('lobbyPage');}
+function openGame(){show('gamePage');draw(0);}
+function backLobby(){if(!playing)show('lobbyPage');}
+function draw(p){
+  const c=$('cv'),x=c.getContext('2d');x.clearRect(0,0,440,300);
+  x.strokeStyle='#ff3b30';x.lineWidth=4;x.beginPath();x.moveTo(20,280);
+  x.quadraticCurveTo(180,280,20+p*360,280-p*220);x.stroke();
+  x.font='44px Arial';x.fillText('✈️',p*360,290-p*220);
 }
-function renderLeaderboard(){
-var lb=getLeaderboard(),h='';
-if(!lb.length)h='<p class="small">Bado hakuna wins. Kuwa wa kwanza!</p>';
-lb.forEach(function(e,i){h+='<div class="row"><span>'+(i+1)+'. '+e.name+'</span><span>'+e.mult.toFixed(2)+'x</span><b>'+fmt(e.win)+' KES</b></div>';});
-document.getElementById('leaderboard').innerHTML=h;
-}function renderHistory(){
-var h='';historyArr.slice(-10).reverse().forEach(function(x){h+='<span class="hist">'+x.toFixed(2)+'x</span>';});
-document.getElementById('histRow').innerHTML=h;
+function action(){
+  if(!playing){
+    stake=Number($('bet').value);
+    if(stake<1||stake>balance){$('msg').textContent='Balance haitoshi';return;}
+    balance-=stake;updateBal();playing=true;mult=1;
+    crash=Math.max(1.01,0.97/(Math.random()||0.01));
+    if(crash>20)crash=20;
+    $('action').textContent='CASH OUT';$('msg').textContent='Inaruka...';
+    timer=setInterval(()=>{
+      mult*=1.03;$('mult').textContent=mult.toFixed(2)+'x';
+      draw(Math.min(1,Math.log(mult)/3));
+      if(mult>=crash){
+        clearInterval(timer);playing=false;
+        $('mult').textContent='💥 '+crash.toFixed(2)+'x';
+        $('msg').textContent='Imecrash. Umepoteza '+stake;
+        $('action').textContent='BET';
+      }
+    },100);
+  }else{
+    clearInterval(timer);playing=false;
+    const win=Math.floor(stake*mult);balance+=win;updateBal();
+    $('msg').textContent='Umeshinda 🪙 '+win;
+    $('action').textContent='BET';
+  }
 }
-function addHistory(x){historyArr.push(x);localStorage.setItem('aviator_hist',JSON.stringify(historyArr.slice(-30)));renderHistory();}
-function buildPanels(){
-var h='';
-for(var i=0;i<2;i++){
-h+='<div class="panel"><b>Bet '+(i+1)+'</b>';
-h+='<input id="amt'+i+'" type="number" value="100" min="10">';
-h+='<input id="auto'+i+'" type="number" step="0.1" placeholder="Auto cashout mfano 2.0">';
-h+='<button id="btn'+i+'" class="betbtn" onclick="betClick('+i+')">WEKA BET</button>';
-h+='<div id="status'+i+'" class="status"></div></div>';
-}
-document.getElementById('panels').innerHTML=h;
-}
-function setStatus(i,t,c){var e=document.getElementById('status'+i);e.innerText=t;e.style.color=c||'#fff';}
-function updateButtons(){
-for(var i=0;i<2;i++){
-var b=document.getElementById('btn'+i),bet=bets[i];
-b.className='betbtn';
-if(phase==='waiting'){
-if(bet.placed){b.innerText='❌ CANCEL '+fmt(bet.amount);b.classList.add('waitbtn');}
-else b.innerText='WEKA BET';
-}else if(phase==='flying'){
-if(bet.placed&&!bet.cashed){b.innerText='💸 CASH OUT '+fmt(bet.amount*curMult);b.classList.add('cashbtn');}
-else{b.innerText='Subiri round iishe';b.classList.add('waitbtn');}
-}else{b.innerText='Subiri...';b.classList.add('waitbtn');}
-}
-}
-function betClick(i){
-var bet=bets[i];
-if(phase==='waiting'){
-if(bet.placed){bal+=bet.amount;bet.placed=false;saveBal();setStatus(i,'Bet imecancel-iwa','#f59e0b');}
-else{
-var amt=parseFloat(document.getElementById('amt'+i).value);
-if(!amt||amt<10){alert('Weka angalau 10 KES');return;}
-if(amt>bal){alert('Balance haitoshi!');return;}
-bal-=amt;bet.placed=true;bet.amount=amt;bet.cashed=false;bet.win=0;saveBal();
-setStatus(i,'✅ Bet: '+fmt(amt)+' KES','#00ff88');
-}
-updateButtons();
-}else if(phase==='flying'&&bet.placed&&!bet.cashed){
-cashOut(i,curMult,false);
-}
-}
-function cashOut(i,atMult,isAuto){
-var bet=bets[i];if(!bet.placed||bet.cashed)return;
-bet.cashed=true;bet.win=Math.floor(bet.amount*atMult*100)/100;
-bal+=bet.win;saveBal();playWin();
-addToLeaderboard(user,atMult,bet.win);
-setStatus(i,(isAuto?'🤖 AUTO ':'🎉 ')+atMult.toFixed(2)+'x = '+fmt(bet.win)+' KES 🏆','#00ff88');
-updateButtons();
-}
-function makePlayers(){
-players=[];var shuffled=names.slice().sort(function(){return Math.random()-0.5;});
-for(var i=0;i<6;i++)players.push({name:shuffled[i],amount:[50,100,200,500,1000][Math.floor(Math.random()*5)],target:1.2+Math.random()*4,done:false});
-renderPlayers(false);
-}
-function renderPlayers(ended){
-var h='';
-players.forEach(function(p){
-var st='⏳',c='#fff';
-if(p.done){st='✅ '+p.target.toFixed(2)+'x = '+fmt(p.amount*p.target);c='#00ff88';}
-else if(ended){st='💥 -'+fmt(p.amount);c='#e11d2e';}
-h+='<div class="row"><span>'+p.name+'</span><span>'+fmt(p.amount)+'</span><span style="color:'+c+'">'+st+'</span></div>';
-});
-document.getElementById('players').innerHTML=h;
-}
-function startWaiting(){
-phase='waiting';curMult=1;
-bets.forEach(function(b){b.placed=false;b.cashed=false;b.win=0;});
-setStatus(0,'');setStatus(1,'');
-mult.innerText='1.00x';mult.className='';plane.innerText='✈️';plane.style.transform='translateX(0)';
-makePlayers();updateButtons();
-var t=5;msg.innerText='⏳ Inaanza baada ya '+t+'... Weka bet!';
-clearInterval(waitTimer);
-waitTimer=setInterval(function(){
-t--;if(t>0)msg.innerText='⏳ Inaanza baada ya '+t+'... Weka bet!';
-else{clearInterval(waitTimer);startFlight();}
-},1000);
-}
-function startFlight(){
-phase='flying';
-crashPoint=Math.max(1,Math.min(100,0.99/(1-Math.random())));
-if(Math.random()<0.03)crashPoint=1;
-msg.innerText='🚀 Inaruka! Cash out kabla haija-crash!';
-updateButtons();
-clearInterval(flyTimer);
-flyTimer=setInterval(function(){
-curMult=Math.floor(curMult*1.03*100)/100;
-if(curMult>=crashPoint){curMult=crashPoint;endFlight();return;}
-mult.innerText=curMult.toFixed(2)+'x';mult.className='win';
-plane.style.transform='translateX('+Math.min(180,(curMult-1)*40)+'px) translateY(-'+Math.min(60,(curMult-1)*15)+'px)';
-players.forEach(function(p){if(!p.done&&curMult>=p.target)p.done=true;});
-renderPlayers(false);
-for(var i=0;i<2;i++){
-var a=parseFloat(document.getElementById('auto'+i).value);
-if(bets[i].placed&&!bets[i].cashed&&a&&curMult>=a)cashOut(i,a,true);
-}
-updateButtons();
-},100);
-}
-function endFlight(){
-phase='ended';clearInterval(flyTimer);
-addHistory(crashPoint);
-players.forEach(function(p){if(p.target<crashPoint)p.done=true;});
-renderPlayers(true);
-mult.innerText=crashPoint.toFixed(2)+'x';mult.className='lose';
-plane.innerText='💥';
-msg.innerText='💥 FLEW AWAY! Imecrash '+crashPoint.toFixed(2)+'x';
-bets.forEach(function(b,i){
-if(b.placed&&!b.cashed)setStatus(i,'💥 Imepotea: -'+fmt(b.amount)+' KES','#e11d2e');
-});
-if(bets.some(function(b){return b.placed&&!b.cashed;})){
-playCrash();if(navigator.vibrate)navigator.vibrate(300);
-}
-updateButtons();
-setTimeout(startWaiting,2500);
-  }function showGame(){
-document.getElementById('authBox').style.display='none';
-document.getElementById('gameBox').style.display='block';
-document.getElementById('userLabel').innerText='👋 Karibu, '+user+'!';
-saveBal();
-}
-document.getElementById('btnLogin').onclick=function(){
-var n=document.getElementById('username').value.trim();
-if(!n){alert('Weka jina kwanza');return;}
-user=n;localStorage.setItem('aviator_user',user);showGame();
-};
-document.getElementById('btnLogout').onclick=function(){
-localStorage.removeItem('aviator_user');location.reload();
-};
-document.getElementById('btnShare').onclick=function(){
-var txt='✈️ Cheza Aviator na mimi! Shinda KES: '+location.href;
-window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
-};
-document.getElementById('btnCopy').onclick=function(){
-navigator.clipboard.writeText(location.href).then(function(){alert('🔗 Link imecopy-iwa!');});
-};
-var btnBonus=document.createElement('button');
-btnBonus.innerText='🎁 +500 Bonus';
-btnBonus.style.background='#f59e0b';btnBonus.style.color='#000';
-document.getElementById('shareRow').appendChild(btnBonus);
-function checkBonus(){
-if(!user)return;
-var today=new Date().toDateString();
-if(localStorage.getItem('aviator_bonus_'+user)===today){btnBonus.innerText='✅ Imechukuliwa';btnBonus.style.opacity='0.5';}
-else{btnBonus.innerText='🎁 +500 Bonus';btnBonus.style.opacity='1';}
-}
-btnBonus.onclick=function(){
-if(!user)return;
-var today=new Date().toDateString();
-if(localStorage.getItem('aviator_bonus_'+user)===today){alert('Umeshachukua bonus ya leo 😅 Rudi kesho!');return;}
-bal+=500;saveBal();playWin();
-localStorage.setItem('aviator_bonus_'+user,today);
-alert('🎉 Hongera '+user+'! Umepata 500 KES Daily Bonus!');
-checkBonus();
-};
-setInterval(checkBonus,1000);
-buildPanels();renderLeaderboard();renderHistory();
-if(user)showGame();
-startWaiting();
 </script>
 </body>
-</html><script>
-var bW=document.createElement('button');
-bW.innerText='💸 Withdraw (Demo)';
-bW.style.cssText='width:95%;padding:13px;margin:8px 0;border:none;border-radius:10px;background:#00a651;color:#fff;font-size:16px;font-weight:bold;';
-document.getElementById('shareRow').parentNode.appendChild(bW);
-bW.onclick=function(){
-var a=parseFloat(prompt('Withdraw ngapi? Balance: '+fmt(bal)+' KES'));
-if(!a||a<=0)return;
-if(a>bal){alert('Balance haitoshi!');return;}
-bal-=a;saveBal();playWin();
-alert('✅ DEMO Withdraw: '+fmt(a)+' KES\nHakuna pesa halisi imetumwa.');
-};</script>
-<script>var bD=document.createElement('button');
-bD.innerText='💰 Deposit (Demo)';
-bD.style.cssText='width:95%;padding:13px;margin:8px 0;border:none;border-radius:10px;background:#1976d2;color:#fff;font-size:16px;font-weight:bold;';
-document.getElementById('shareRow').parentNode.appendChild(bD);
-bD.onclick=function(){
-var a=parseFloat(prompt('Deposit ngapi? (Demo)'));
-if(!a||a<=0)return;
-bal+=a;saveBal();playWin();
-alert('✅ DEMO Deposit: '+fmt(a)+' KES\nBalance mpya: '+fmt(bal)+' KES');
-};</script>
-<script>var sndOn=localStorage.getItem('aviator_snd')!=='off';
-var oldBeep=beep;
-beep=function(f,d){if(sndOn)oldBeep(f,d);};
-var bS=document.createElement('button');
-bS.innerText=sndOn?'🔊 Sauti ON':'🔇 Sauti OFF';
-bS.style.cssText='background:#7c3aed;color:#fff;';
-document.getElementById('shareRow').appendChild(bS);
-bS.onclick=function(){
-sndOn=!sndOn;
-localStorage.setItem('aviator_snd',sndOn?'on':'off');
-bS.innerText=sndOn?'🔊 Sauti ON':'🔇 Sauti OFF';
-if(sndOn)playWin();
-};
-setInterval(function(){
-if(sndOn&&phase==='flying')oldBeep(80+curMult*15,0.18);
-},400);</script><script>var cv=document.createElement('canvas');
-cv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;';
-document.body.appendChild(cv);
-var cx=cv.getContext('2d');
-function drawPlane(){
-cv.width=innerWidth;cv.height=innerHeight;
-cx.clearRect(0,0,cv.width,cv.height);
-if(phase==='flying'){
-var p=Math.min(0.85,Math.log(curMult)/Math.log(20));
-var x=40+p*(cv.width-90);
-var y=cv.height*0.78-Math.pow(p,1.6)*cv.height*0.55;
-cx.beginPath();
-cx.moveTo(40,cv.height*0.78);
-cx.quadraticCurveTo(x*0.6,cv.height*0.78,x,y);
-cx.strokeStyle='#ef4444';cx.lineWidth=4;cx.stroke();
-cx.font='42px serif';
-cx.fillText('✈️',x-10,y+10);
-}
-requestAnimationFrame(drawPlane);
-}
-drawPlane();
-</script><script>var st=document.createElement('style');
-st.innerHTML='body{background:repeating-conic-gradient(from 0deg at 50% 65%,#0b1220 0deg 10deg,#16233d 10deg 20deg)!important;}';
-document.head.appendChild(st);
-drawPlane=function(){
-cv.width=innerWidth;cv.height=innerHeight;
-cx.clearRect(0,0,cv.width,cv.height);
-if(curMult>1.01){
-var p=Math.min(0.8,Math.log(curMult)/Math.log(15));
-var x=30+p*(cv.width-70);
-var y=cv.height*0.62-Math.pow(p,1.5)*cv.height*0.38;
-cx.beginPath();
-cx.moveTo(30,cv.height*0.62);
-cx.quadraticCurveTo(x*0.55,cv.height*0.62,x,y);
-cx.lineTo(x,cv.height*0.62);
-cx.closePath();
-cx.fillStyle='rgba(220,38,38,0.55)';cx.fill();
-cx.beginPath();
-cx.moveTo(30,cv.height*0.62);
-cx.quadraticCurveTo(x*0.55,cv.height*0.62,x,y);
-cx.strokeStyle='#ff1a1a';cx.lineWidth=4;cx.stroke();
-cx.font='46px serif';
-cx.fillText('🛩️',x-12,y+8);
-}
-requestAnimationFrame(drawPlane);
-};</script>
-<script>document.querySelectorAll('*').forEach(function(e){
-if(e.children.length===0&&e.textContent.trim()==='✈️')e.style.display='none';
-});
-drawPlane=function(){
-cv.width=innerWidth;cv.height=innerHeight;
-cx.clearRect(0,0,cv.width,cv.height);
-if(curMult>1.01){
-var baseY=cv.height*0.705;
-var topY=cv.height*0.545;
-var p=Math.min(0.82,Math.log(curMult)/Math.log(15));
-var x=35+p*(cv.width-90);
-var y=baseY-Math.pow(p,1.5)*(baseY-topY);
-cx.beginPath();
-cx.moveTo(35,baseY);
-cx.quadraticCurveTo(x*0.55,baseY,x,y);
-cx.lineTo(x,baseY);
-cx.closePath();
-cx.fillStyle='rgba(220,38,38,0.5)';cx.fill();
-cx.beginPath();
-cx.moveTo(35,baseY);
-cx.quadraticCurveTo(x*0.55,baseY,x,y);
-cx.strokeStyle='#ff1a1a';cx.lineWidth=4;cx.stroke();
-cx.font='40px serif';
-cx.fillText('🛩️',x-12,y+8);
-}
-requestAnimationFrame(drawPlane);
-};</script>
-<script>setInterval(function(){
-var crashed=document.body.innerText.indexOf('FLEW AWAY')>-1;
-document.querySelectorAll('*').forEach(function(e){
-if(e.children.length>0)return;
-var t=e.textContent.trim();
-if(/^\d+\.\d{2}x$/.test(t)){
-e.style.fontSize='58px';
-e.style.fontWeight='900';
-e.style.color=crashed?'#ef4444':'#ffffff';
-e.style.textShadow='0 2px 10px #000';
-}
-if(t.indexOf('FLEW AWAY')>-1){
-e.style.color='#ef4444';
-e.style.fontSize='26px';
-e.style.fontWeight='900';
-}
-});
-},150);</script>
-<script>setInterval(function(){
-var crashed=document.body.innerText.indexOf('FLEW AWAY')>-1;
-document.querySelectorAll('*').forEach(function(e){
-if(e.children.length>0)return;
-var t=e.textContent.trim();
-if(/^\d+\.\d{2}x$/.test(t)){
-e.style.setProperty('font-size','58px','important');
-e.style.setProperty('font-weight','900','important');
-e.style.setProperty('color',crashed?'#ef4444':'#ffffff','important');
-e.style.setProperty('text-shadow','0 2px 10px #000','important');
-}
-});
-},50);</script>
-<script>setInterval(function(){
-var crashed=document.body.innerText.indexOf('FLEW AWAY')>-1;
-var cv=null;
-document.querySelectorAll('canvas').forEach(function(c){
-var r=c.getBoundingClientRect();
-if(r.width>300&&r.height>120&&r.height<450)cv=r;
-});
-document.querySelectorAll('*').forEach(function(e){
-if(e.children.length>0)return;
-var t=e.textContent.trim();
-if(!/^\d+\.\d{2}x$/.test(t))return;
-var r=e.getBoundingClientRect();
-var inside=cv&&r.top>=cv.top-5&&r.bottom<=cv.bottom+5;
-if(inside){
-e.style.setProperty('font-size','58px','important');
-e.style.setProperty('font-weight','900','important');
-e.style.setProperty('color',crashed?'#ef4444':'#ffffff','important');
-}else{
-e.style.removeProperty('font-size');
-e.style.removeProperty('color');
-e.style.removeProperty('text-shadow');
-}
-});
-},50);</script>
-<script>var rays=document.createElement('div');
-rays.style.cssText='position:fixed;pointer-events:none;z-index:1;border-radius:18px;border:1px solid #333;background:radial-gradient(circle at 50% 65%,rgba(14,116,233,.55),rgba(0,0,0,0) 55%),repeating-conic-gradient(from -90deg at 50% 115%,#050505 0deg 6deg,#151a22 6deg 12deg);';
-document.body.appendChild(rays);
-setInterval(function(){
-document.querySelectorAll('canvas').forEach(function(c){
-var r=c.getBoundingClientRect();
-if(r.width>300&&r.height>120&&r.height<450){
-rays.style.left=r.left+'px';
-rays.style.top=r.top+'px';
-rays.style.width=r.width+'px';
-rays.style.height=r.height+'px';
-c.style.position='relative';
-c.style.zIndex='2';
-}
-});
-},300);</script>
+</html>
