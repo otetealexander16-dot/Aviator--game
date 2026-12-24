@@ -1,10 +1,22 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Deposit</title>
-<style>body{background:#0f1923;color:#fff;font-family:Arial;text-align:center;padding:30px}input,button{width:90%;padding:15px;margin:10px 0;font-size:18px;border-radius:10px;border:0}button{background:#28a745;color:#fff}a{color:#fff}</style></head>
-<body><h2>Deposit</h2>
-<input id="phone" placeholder="M-Pesa number 07...">
-<input id="amount" type="number" placeholder="Amount">
-<button onclick="alert('Deposit request sent!')">Deposit Now</button>
+<style>body{background:#0f1923;color:#fff;font-family:Arial;text-align:center;padding:25px}input,button{width:90%;padding:15px;margin:8px 0;font-size:18px;border-radius:10px;border:0}button{background:#28a745;color:#fff}.num{font-size:28px;color:#2ecc71;font-weight:bold}a{color:#fff}</style></head>
+<body><h2>Deposit via M-Pesa</h2>
+<p>Tuma pesa kwa hii number:</p>
+<p class="num">0746727027</p>
+<p>Ukishatuma, weka details zako hapa:</p>
+<input id="phone" placeholder="Number yako 07...">
+<input id="amount" type="number" placeholder="Amount uliyotuma">
+<input id="code" placeholder="M-Pesa code eg. QK12ABC345">
+<button onclick="send()">Submit Deposit</button>
 <p><a href="index.html">Back to Game</a></p>
-</body></html>
+<script>
+function send(){
+let p=document.getElementById('phone').value;
+let a=document.getElementById('amount').value;
+let c=document.getElementById('code').value;
+let msg='Deposit: '+p+' Amount: '+a+' Code: '+c;
+window.open('https://wa.me/254746727027?text='+encodeURIComponent(msg));
+}
+</script></body></html>
