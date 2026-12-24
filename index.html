@@ -45,7 +45,7 @@ canvas{width:100%;height:280px;background:#0e1733;border-radius:16px}
 </head>
 <body>
 
-<div id="loginPage">
+<div id="loginPage" class="hidden">
   <div class="top"><div class="logo">Avi<span>ator</span></div><button class="btn dark">EN</button></div>
   <div class="wrap">
     <h1>Welcome back</h1><div class="sub">Login to continue playing</div>
@@ -55,9 +55,8 @@ canvas{width:100%;height:280px;background:#0e1733;border-radius:16px}
     <div class="link" onclick="show('lobbyPage')">New here? Register</div>
   </div>
 </div>
-
-<div id="lobbyPage" class="hidden">
-  <div class="top"><div class="logo">Avi<span>ator</span></div><div class="balance">🪙 <span class="bal">1000</span></div></div>
+<div id="lobbyPage">
+  
   <div class="wrap">
     <div class="hero"><b>AVIATOR</b><p>Fly high. Cash out before it crashes.</p>
     <button class="btn dark" onclick="openGame()">Play Now</button></div><button class="btn green" onclick="topUp()">Weka Approval Code</button>
