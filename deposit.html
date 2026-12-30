@@ -8,7 +8,7 @@ a{color:#00e5ff}</style>
 </head><body>
 <h2>Deposit via M-Pesa</h2>
 <p>Utapokea STK Push kwa simu yako</p>
-<input id="phone" placeholder="Namba 254746727027">
+<input id="phone" placeholder="Namba 2547...">
 <input id="amount" type="number" placeholder="Kiasi - mfano 10">
 <button onclick="depositReal()">Tuma STK Push</button>
 <p><a href="index.html">Back to Game</a></p>
@@ -18,19 +18,24 @@ async function depositReal(){
   let amount=document.getElementById('amount').value;
   if(!phone || !amount){ alert("Weka namba na kiasi"); return; }
   if(phone.startsWith("0")) phone="254"+phone.slice(1);
-  alert("Subiri... STK inatumwa. Render inaweza chelewa sekunde 50.");
+  alert("Subiri... STK inatumwa.");
   try{
-    const res=await fetch("https://aviator-backend-f2x6.onrender.com/stk",{
+    const res=await fetch("https://aviator-backend-f2x6.onrender.com/stkpush",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({phone:phone, amount:Number(amount)})
+      body:JSON.stringify({phone:phone, amount:Number(amount), username:"test"})
     });
-    const data=await res.json();
-    console.log(data);
-    if(data.ResponseCode==="0"){
-      alert("STK imetumwa! Ingiza PIN yako ya M-Pesa.");
-    } else {
-      alert("Imeshindikana: "+JSON.stringify(data));
+    const text=await res.text();
+    console.log(text);
+    try{
+      const data=JSON.parse(text);
+      if(data.ResponseCode==="0" || data.ResponseCode===0 || data.CheckoutRequestID){
+        alert("STK imetumwa! Ingiza PIN yako ya M-Pesa.");
+      } else {
+        alert("Jibu kutoka backend: "+text.slice(0,300));
+      }
+    }catch(e){
+      alert("Backend imerudisha HTML badala ya JSON. Hii ndio iliyrudi: "+text.slice(0,300));
     }
   }catch(e){ alert("Hitilafu: "+e.message); }
 }
